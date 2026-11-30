@@ -1,0 +1,23 @@
+{
+  "name": "nova-blender-stack",
+  "displayName": "Nova Blender Stack",
+  "version": "1.0.0",
+  "description": "Build game-ready 3D assets in Blender through MCP: hard-surface props with baked PBR textures and FBX export, an honest triage for organic sculpting, and a Superhive listing kit.",
+  "author": {
+    "name": "Chuong Phan",
+    "url": "https://github.com/chuong1224"
+  },
+  "homepage": "https://github.com/chuong1224/nova-blender-stack",
+  "repository": "https://github.com/chuong1224/nova-blender-stack",
+  "license": "MIT",
+  "keywords": [
+    "blender",
+    "mcp",
+    "game-ready",
+    "hard-surface",
+    "pbr",
+    "texture-baking",
+    "fbx",
+    "superhive"
+  ]
+}

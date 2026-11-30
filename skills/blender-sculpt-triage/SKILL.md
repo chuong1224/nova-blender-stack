@@ -1,0 +1,120 @@
+---
+name: blender-sculpt-triage
+description: "Use when the user wants the agent to sculpt or build a face, head, human body, character or creature (organic forms) in Blender through MCP, or to sculpt from a reference image. Trigger phrases: sculpt a character face, sculpt a human body, sculpt from this image, can the agent sculpt, organic sculpt, brush strokes through MCP; also Vietnamese requests such as sculpt mat nhan vat, dung dau nguoi bang Blender MCP, agent co sculpt duoc khong. Examples - can you sculpt my character's face through Blender MCP; build a correctly proportioned head blockout so I can sculpt it by hand. It states the agent's real ability first, recommends a route (hand sculpting, an openly licensed base body, or a measured agent blockout) and, for a trial, builds SDF blockouts through OpenVDB and draws real brush strokes with measurements. Do not use when the user builds a hard-surface item such as a weapon, armor or prop (use blender-game-prop), for shortcut questions from someone sculpting by hand, or for general anatomy questions."
+---
+
+# blender-sculpt-triage
+
+> **Version 2.0.0** · Pattern: Domain-Specific Intelligence · Type: Runbooks · Plugin: Nova Blender Stack
+
+## Purpose
+
+Handle a request for "the agent sculpts an organic form" (face, head, human body, character, creature) in Blender through MCP **honestly**:
+
+1. State from the start what the agent can and cannot do.
+2. Recommend the right route.
+3. If the user still wants a trial, run a bounded trial, with measurements and a score table.
+
+This skill comes from a real project: through MCP the agent tried to sculpt a stylized female character head in **3 attempts, about 10 builds**, and none reached the level of an artist-made reference image. The evidence is in `references/evidence-three-attempts.md`.
+
+## Core conclusion (tell the user before working)
+
+| What an agent can do through MCP | What an agent cannot do at artist level |
+|---|---|
+| A blockout with **measured proportions** (eye, nose, mouth, chin distances in units) | **Surface quality**: soft transitions between cheeks, nose and mouth; thick eyelids; lip borders |
+| Real sculpt brush strokes (`brush_stroke`) placed precisely by coordinates | The feel of the hand, pen pressure, watching the surface continuously while dragging |
+| Fixes one spot at a time **by measurement** (for example the upper lid covering the eyeball by 1 mm) | Many strokes in a row without breaking the area next to them |
+| Rebuilds instantly from a formula, saves and rolls back versions | Reaching commercial portrait level |
+
+Say it in plain words: *"I can control Blender, but controlling it does not mean sculpting well. I can make the blockout; artist-level surface quality needs a person sculpting by hand."*
+
+## Decision gate (step 0, required)
+
+Ask or infer 3 things:
+- The level needed: is there a reference image; is it artist-made, or is only the form needed.
+- The purpose: selling, a game, or just a test.
+- Whether the user sculpts by hand.
+
+Then recommend:
+
+| Situation | Recommended route | Cost to state |
+|---|---|---|
+| Must reach an artist reference level to sell | **A person sculpting by hand** (the user or a hire). The agent makes a correctly proportioned blockout as the base, plus all the work around it: retopology, rig, shape keys, file export | the user spends time learning, or money hiring |
+| Wants the agent to do most of it, accepts lower than the reference | **An openly licensed base body** (for example MakeHuman/MPFB CC0), then adjust it to the proportions | anyone can get the same base body; the value must be in the clothes, hair, rig; credit the open source if the marketplace asks |
+| Only needs proportioned forms, to prepare for a sculptor | **Agent blockout** (`sdf_vdb.py`) | not for use as a final product |
+| The user still wants the agent to try sculpting | **Trial on the single hardest part** (head and face), 4 images, the user scores | one agent session; the result may still fail |
+
+Respect the user's decision. If there is a trial, follow the **trial workflow** below exactly.
+
+## Trial workflow (when the user chooses an agent trial)
+
+1. **A separate file, outside any git repository.** Create the base object and keep it unchanged; sculpt on a copy `<Name>_Sculpt`.
+2. **Analyse the reference image first** (if there is one). Measure proportions in units of **pupil distance**: nose wing width, mouth width, pupil → base of nose, pupil → mouth line, thickness of both lips, eye width, pupil → chin. How to measure: `references/reference-proportions.md`.
+3. **Blockout with distance functions** (`scripts/sdf_vdb.py`): combine ellipsoid/sphere/capsule shapes with smooth union and smooth subtraction, compute on a 0.7–1 mm grid, write OpenVDB, extract the surface with the Volume to Mesh modifier. Use a **new** VDB file name for every build (gotcha 2).
+4. **Convert to a clean mesh** with voxel remesh (for example 0.6 mm for a head, about 600,000 quads).
+5. **Sculpt with real brushes** (`scripts/sculpt_strokes.py`), from large to small: large-radius Smooth → lips, nose, eyes → small folds.
+6. **Before every strong stroke, snapshot the mesh** (`snapshot` / `restore`), and measure after (`section`). Correct with a **feedback loop that has a numeric target**, measured along **several lines** (middle and both sides), not only the midline.
+7. **Temporary materials and a camera matching the reference**, render, put side by side with the reference.
+8. **Score with the six-item table** (below). Report the real result, including "fail". At most 3 comparison rounds.
+
+### Six-item score table
+
+**Pass threshold: at least 5/6 items Match or Close, and no Miss on "Form and proportions" or "Surface detail and transitions".** (The original checklist of an outside modeling skill repository uses a threshold of 8/10 over 10 categories; this skill scores only 6 items, so it sets its own threshold.)
+
+| Item | Match / Close / Miss |
+|---|---|
+| Camera and framing | |
+| Form and proportions | |
+| Surface detail and transitions | |
+| Materials (skin, lips, eyes; eyebrows, eyelashes, hair if the reference has them) | |
+| Lighting | |
+| Colour and brightness | |
+
+Real result of the original project: 3 Close (camera, lighting, colour), 3 Miss (form, surface, materials) → **fail** on both parts of the threshold.
+
+## Gotchas (paid for in real runs)
+
+1. **Metaballs blend far too weakly**: the shapes stay separate lumps. Use distance functions with smooth union.
+2. **Blender caches volumes by file path**: overwriting a VDB with the same name leaves the mesh unchanged (exactly the same vertex count as the previous build). Use a new name for every build and delete the old files.
+3. **Ellipsoid outlines produce "symbols" instead of anatomy**: eyelids from a spherical shell look like goggles; brow ridges and lid folds stick out sideways like wings; lips become two sausages; the mouth mass swallows the lips. Check each shape with a close-up image after every build.
+4. **Brush strength is not proportional to displacement**: Draw at strength 0.7 pushed the lips out **9 mm** in one round; subtractive Draw at strength 0.08 removed only **0.07 mm** per round. Start at low strength, measure, then increase.
+5. **Without a snapshot before a strong stroke there is no way back**. Save vertex coordinates with `snapshot()` before every Draw/Inflate stroke at strength 0.3 or more.
+6. **A feedback loop that measures only the midline distorts both sides** (wavy lips). Measure at least 3 lines (middle, ±8 mm, ±15 mm for lips), with dense sample points about 1 mm apart across areas with a gap.
+7. **Restoring an area with Shrinkwrap to the base makes the surface rough**. Prefer `restore()` from a mesh snapshot.
+8. **An eyeball poking through the lid** makes the eye look stuck on: measure a vertical section through the eye center against the eyeball sphere; the upper lid must cover about 1 mm outside it.
+9. **Colour masks computed from the old shape drift after sculpting** (the lip colour shrinks to a streak). Recompute the masks from the current mesh.
+10. **The reference image is someone else's commercial product**: use it as a quality and taste bar, never copy the face; asset marketplaces forbid other people's IP.
+11. **The Blender 5.x brush API differs from older versions**: see `references/blender5-brush-api.md` (strokes no longer take `pen_flip`, the radius is `unprojected_size` as a diameter, directions depend on the brush, symmetry lives on `mesh.use_mirror_x`, brushes are picked with `brush.asset_activate`).
+12. **Measuring in Sculpt mode reads old numbers**: switch to Object mode before `ray_cast` so the mesh is updated. `section` does this itself.
+13. **A hasty conclusion is also a mistake**: the first time, the agent said "I cannot sculpt" before trying. Speak from evidence: run a bounded trial, score it, then conclude.
+
+## Scripts
+
+```python
+import sys; sys.path.append(r"<skill folder>/scripts")
+import sdf_vdb as sv, sculpt_strokes as ss
+```
+
+| Script | Main functions |
+|---|---|
+| `sdf_vdb.py` | shapes `ellipsoid`, `sphere`, `capsule`; operations `smooth_union`, `smooth_subtract`, `tilt`; `build_mesh(sdf_fn, bounds, step, name)` → `(object, vertex count, seconds)` |
+| `sculpt_strokes.py` | `prepare`, `view`, `pick_brush`, `stroke` (returns the point count and the brush direction set), `segment`, `line`, `arc`, `on_surface`, `path`, `ray`, `section`, `snapshot`, `restore` |
+
+Example distance function for a stylized female head (24–30 shapes, with proportions measured from the reference image): `references/evidence-three-attempts.md`, section "Shapes and measurements used".
+
+## Output contract
+
+- An answer to the decision gate with an "if … then choose …" recommendation.
+- If a trial runs: a `.blend` file, 4 images (front, profile, 3/4, back), an image side by side with the reference, the six-item score table, a list of errors met (including the agent's own) and the remaining work.
+
+## Activation tests
+
+**Positive:**
+1. "We have Blender MCP now, can you sculpt a female character's face?" → activates, answers the decision gate first.
+2. "Sculpt the character's head from this reference image." → activates, analyses the image, states the limits, recommends a route.
+3. "Build a correctly proportioned human head blockout so I can keep sculpting by hand." → activates, takes the blockout route.
+
+**Negative:**
+1. "Build a game-ready sword and bake the textures." → does not activate; use `blender-game-prop`.
+2. "What is the shortcut for the Grab brush in sculpt mode?" → does not activate; a shortcut question.
+3. "Where is the sternocleidomastoid muscle?" → does not activate; general anatomy knowledge.

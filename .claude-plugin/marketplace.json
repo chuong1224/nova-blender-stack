@@ -1,0 +1,15 @@
+{
+  "name": "nova-blender-stack",
+  "owner": {
+    "name": "Chuong Phan",
+    "url": "https://github.com/chuong1224"
+  },
+  "description": "Nova Blender Stack: Claude skills for building game-ready 3D assets in Blender through MCP.",
+  "plugins": [
+    {
+      "name": "nova-blender-stack",
+      "source": "./",
+      "description": "Build game-ready 3D assets in Blender through MCP: hard-surface props with baked PBR textures and FBX export, an honest triage for organic sculpting, and a Superhive listing kit."
+    }
+  ]
+}
