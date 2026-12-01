@@ -4,7 +4,7 @@ Read when: the user picks a generated mesh for a character or creature (decision
 
 ## Where the route comes from
 
-A community guide on driving Blender with Claude (a summary of a social-media thread, read 01/12/2026). It reports that characters built in pure code come out as "toy robots", and that a good pipeline takes a mesh from a generator, then cleans, rigs and animates it in Blender. Its steps 1, 2 and 4–7 (turnaround, generation, splitting, rig, weights, animation) are **not verified** in this project. Its step 3 (cleaning) is now a script, tested below.
+A community guide on driving Blender with Claude (a summary of a social-media thread, read 01/12/2026). It reports that characters built in pure code come out as "toy robots", and that a good pipeline takes a mesh from a generator, then cleans, rigs and animates it in Blender. Its steps 1 and 2 (turnaround, generation) are **not verified** in this project. Steps 3–7 were run on 01/12/2026 on a stand-in mesh: see "Stand-in run" below.
 
 ## Right to sell (checked 01/12/2026)
 
@@ -46,8 +46,32 @@ Read the pieces row with care: plain Suzanne already has 3 pieces (head and two 
 
 **Test 3**, modifiers: a cube with Subsurf level 2 reads as 192 triangles in `inspect` (the modifier is counted). `decimate_copy` under budget gives 192 triangles and over budget (100) gives 100; both copies carry no modifier, and the source keeps its Subsurf.
 
+## Stand-in run of steps 3–7 (01/12/2026, Blender 5.3 through MCP)
+
+No generator was switched on (Tripo, Meshy, Hunyuan3D and Hyper3D all off), so the input was built to look like generator output: a human body (1.735 m, A-pose) from `sdf_vdb.py`, triangulated, 3,000 edges split, 4 crumbs of 20 faces, turned 90° (face towards +X), scaled ×100 (centimetre/metre mix-up), lifted to z = 15. Treat these numbers as tests of the scripts and the steps, not of a real generator's output. Rows marked *(live)* were measured once in the live MCP session and not re-run; the other rows were re-measured in background mode on a copy of the file (by the scripts and by an independent reviewer).
+
+| Step | Measured |
+|---|---|
+| 3 `inspect` before | 133,436 triangles, 21 pieces (smallest 2 faces), 2,464 duplicate vertices, 5,878 open edges, height 185.6 "m", lowest point z = 15.0 |
+| 3 `clean(min_island_faces=50, turn_deg=-90, height_m=1.7346)` | 3 pieces left: body 130,600 faces and **two detached hands of 1,352 faces each** (kept: real parts); 4 crumbs of 20 faces removed; 0 duplicate vertices, 0 open edges, 0 non-manifold edges, 0 zero-area faces; size 1.289 × 0.285 × 1.735 m; feet on z = 0; centre 0, 0 |
+| 3 `decimate_copy(…, 20000)` | 20,000 triangles, 0 open edges, same size |
+| 4 split into 6 parts by position | 568 open edges at the cuts (Head 55, Torso 252, arms 45 and 48, legs 84 and 84) |
+| 5 joints *(live: angle, 0.505 m)* | arm angle fitted on the mesh: 44.4° (built 45°); a proportion table (Drillis & Contini) put the wrist 0.576 m from the shoulder, the forearm ends at 0.505 m: both wrists OUTSIDE the mesh; placed from the mesh: 0 of 22 joints outside |
+| 5 armature | 22 bones, Mixamo names, one root `mixamorig:Hips` |
+| 6 automatic weights | 0 of 10,006 vertices without weight; both detached hands already 1.0 on the hand bones (249 and 250 vertices) |
+| 6 torso rule *(live)* | arm raised 80°: chest moved 1.76 mm (5 vertices) with automatic weights, 0 after removing arm, forearm and hand weights from 12 chest vertices. No coat on the stand-in, so the "coat stretches" case of the guide is still untested |
+| 7 FK only (hips down 50 mm, knee angles keyed by hand) *(live)* | foot slid 0.5 mm in the plane but rose or sank 16.4 mm; the keyed thigh rotation bent the knees **backwards** (knee 136.6 mm behind) |
+| 7 IK on the legs, FK keys kept *(live)* | knee still bent backwards whatever the pole angle (no twist only at −90°: knee 138.9 mm behind) |
+| 7 IK, FK keys removed | pole −90°: no thigh twist, knee 113.9 mm forward of its rest position; ankle moved 0.0 mm in the plane, 0.03 mm in height |
+| 7 foot inherits rotation | toes slid 30.35 mm and sank 44.09 mm; mesh 15.0 mm under the floor at the lowest frame |
+| 7 foot inherit rotation off | toes 0.0 mm / 0.03 mm; lowest vertex −0.1 mm; loop seam (frame 1 vs 25) 0.0 mm |
+| FBX export + re-import | 726,108 bytes; 22 bones, all `mixamorig:`; 22 vertex groups; 20,000 triangles; size 1.289 × 0.285 × 1.735 m |
+| FBX animation | keys came back on frames 2–25 for a 1–24 export: with `bake_anim_simplify_factor=0` the re-import equals the source shifted by exactly one frame (0.0 mm); with the default simplify the lowest hip height was 1 mm off *(live)*. Seen in Blender's importer; not checked in Unity or Unreal |
+
+`rig_checks.py` reproduced the hand measurements in background mode on a copy of the file: joints outside 0 (and both table wrists outside), pole −90° chosen, foot slide 0.0 / 0.03 mm, seam 0.0 mm, lowest −0.1 mm; with foot rotation inherited again: 30.35 / 44.09 mm and −15.0 mm.
+
 ## Not done by the script
 
-- Turning the model to face −Y: look at it, then rotate.
+- Deciding which way the model faces: read it from an image, then pass `turn_deg`.
 - Splitting the fused shell into head, torso, arms, coat.
-- Joints, bones, weights, animation: guide steps 5–7, unverified here.
+- Joints, bones, weights, animation: scripted checks live in `rig_checks.py`; building the rig stays an agent step.

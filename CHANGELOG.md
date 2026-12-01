@@ -2,6 +2,12 @@
 
 All notable changes to this plugin are recorded here. The format follows Keep a Changelog, and versions follow Semantic Versioning.
 
+## [1.2.0] - 2026-12-01
+
+### Added
+
+- `blender-sculpt-triage` 2.2.0: `rig_checks.py` checks a rigged character by numbers (joints inside the mesh, IK pole angle, foot sliding, loop seam, mesh under the floor); `generated_mesh.clean` can turn the copy to face the front and scale it to a real height. The generator route's cleaning, rigging, weighting and animation steps were run on a stand-in mesh and rewritten from the measurements.
+
 ## [1.1.0] - 2026-12-01
 
 ### Added
@@ -17,5 +23,6 @@ All notable changes to this plugin are recorded here. The format follows Keep a 
 - `blender-sculpt-triage` 2.0.0: state an agent's real limits with organic sculpting, recommend a route, run a measured trial with real brush strokes.
 - `superhive-asset-listing` 2.0.0: prepare a Superhive listing kit with 2:1 showcase and wireframe images, an English product page, license and price options.
 
+[1.2.0]: https://github.com/chuong1224/nova-blender-stack/releases/tag/v1.2.0
 [1.1.0]: https://github.com/chuong1224/nova-blender-stack/releases/tag/v1.1.0
 [1.0.0]: https://github.com/chuong1224/nova-blender-stack/releases/tag/v1.0.0

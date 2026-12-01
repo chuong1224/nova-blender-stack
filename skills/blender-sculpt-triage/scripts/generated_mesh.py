@@ -6,6 +6,7 @@ rigging (runs inside Blender, through MCP or `blender -b`). bmesh only: no opera
   gm.inspect("Gen_Character")                      # numbers before cleaning (prints JSON)
   clean, report = gm.clean("Gen_Character")        # works on a COPY "<name>_Clean"
   clean, report = gm.clean("Gen_Character", min_island_faces=50)   # also drop crumbs under 50 faces
+  clean, report = gm.clean("Gen_Character", min_island_faces=50, turn_deg=-90, height_m=1.75)
   lod, tris = gm.decimate_copy(clean, 20000)       # another COPY "<name>_Clean_LOD", about 20k triangles
 
 What it does NOT do: turn the model to face the front (check with an image, then rotate), split the
@@ -14,6 +15,7 @@ Meshes are read WITH their modifiers (evaluated). Running clean twice gives "<na
 (Blender renames); pass `name` to choose.
 """
 import json
+import math
 import sys
 
 sys.dont_write_bytecode = True
@@ -112,13 +114,18 @@ def inspect(o, merge_mm=0.1, print_json=True):
     return r
 
 
-def clean(o, merge_mm=0.1, name=None, min_island_faces=0, print_json=True):
+def clean(o, merge_mm=0.1, name=None, min_island_faces=0, turn_deg=0.0, height_m=None, print_json=True):
     """On a COPY: bake the transform (and modifiers) into the vertices, merge vertices closer than
     merge_mm, delete loose vertices and edges, point every face outward, put the lowest point on
     Z = 0 and the centre of the bounding box over the origin in X and Y. The original stays untouched.
     Face islands are only counted (`smallest_island_faces`) unless min_island_faces > 0: then
     pieces with fewer faces are deleted BEFORE the floor and centre are computed (crumbs would
     skew them). Merging can also weld pieces that touch (eyes to a head): compare `islands`.
+    Crumbs also count in the Z extent that height_m scales by (on a test mesh 185.6 against 173.5
+    for the body), so remove them first.
+    turn_deg turns the copy about Z (read the facing from an image first; the skill wants -Y);
+    height_m scales the copy to that height (generators often mix centimetres and metres).
+    merge_mm is applied before height_m (in the source units) and again after it (in metres).
     Returns (copy object, {before, after, removed_islands})."""
     o = _obj(o)
     d = merge_mm / 1000.0
@@ -145,6 +152,14 @@ def clean(o, merge_mm=0.1, name=None, min_island_faces=0, print_json=True):
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     if _signed_volume(bm) < 0:            # a shell can still come out inside out
         bmesh.ops.reverse_faces(bm, faces=bm.faces)
+    if turn_deg:
+        from mathutils import Matrix
+        bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=Matrix.Rotation(math.radians(turn_deg), 3, 'Z'))
+    if height_m:
+        zs = [v.co.z for v in bm.verts]
+        k = height_m / (max(zs) - min(zs))
+        bmesh.ops.scale(bm, vec=(k, k, k), verts=bm.verts)
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=d)   # merge again in the new units
     lo = [min(v.co[i] for v in bm.verts) for i in range(3)]
     hi = [max(v.co[i] for v in bm.verts) for i in range(3)]
     shift = (-(lo[0] + hi[0]) / 2, -(lo[1] + hi[1]) / 2, -lo[2])
