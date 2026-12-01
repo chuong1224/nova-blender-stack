@@ -2,6 +2,13 @@
 
 All notable changes to this plugin are recorded here. The format follows Keep a Changelog, and versions follow Semantic Versioning.
 
+## [1.1.0] - 2026-12-01
+
+### Added
+
+- `blender-game-prop` 2.1.1: `mesh_check.gaps` measures the gap in millimetres between the parts of an assembly and lists floating parts; `mesh_check.compare_brief` compares the scene with a brief file of target sizes and triangle budgets, both ways (missing and unlisted parts); `bake_headless.py` bakes the texture set in a background Blender with no MCP wait limit, and `bake_textures.load_baked` loads the result back.
+- `blender-sculpt-triage` 2.1.0: a fifth route for a mesh from a 3D generator, with `generated_mesh.py` to inspect it, clean it on a copy (merge close vertices, remove loose vertices and edges and, on request, small islands, turn faces outward, put the feet on the ground) and decimate a copy to a triangle budget.
+
 ## [1.0.0] - 2026-11-30
 
 ### Added
@@ -10,4 +17,5 @@ All notable changes to this plugin are recorded here. The format follows Keep a 
 - `blender-sculpt-triage` 2.0.0: state an agent's real limits with organic sculpting, recommend a route, run a measured trial with real brush strokes.
 - `superhive-asset-listing` 2.0.0: prepare a Superhive listing kit with 2:1 showcase and wireframe images, an English product page, license and price options.
 
+[1.1.0]: https://github.com/chuong1224/nova-blender-stack/releases/tag/v1.1.0
 [1.0.0]: https://github.com/chuong1224/nova-blender-stack/releases/tag/v1.0.0

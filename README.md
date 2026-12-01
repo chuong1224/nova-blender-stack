@@ -4,8 +4,8 @@ Three skills that let Claude build game-ready 3D assets in Blender. Claude works
 
 | Skill | Use it when |
 |---|---|
-| `blender-game-prop` | You want a hard-surface item such as a weapon, a scabbard, rigid armor or a metal accessory: blockout, details, mesh checks, a baked PBR texture set (ORM and DirectX normal), FBX export. |
-| `blender-sculpt-triage` | You want Claude to sculpt a face, a head, a body or a creature. The skill first says honestly what an agent can and cannot reach, recommends a route, and runs a measured trial if you still want one. |
+| `blender-game-prop` | You want a hard-surface item such as a weapon, a scabbard, rigid armor or a metal accessory: a brief file with target sizes, blockout, details, mesh checks including gaps between parts, a baked PBR texture set (ORM and DirectX normal, optionally baked in a background Blender), FBX export. |
+| `blender-sculpt-triage` | You want Claude to sculpt a face, a head, a body or a creature. The skill first says honestly what an agent can and cannot reach, recommends a route (including cleaning a mesh from a 3D generator for rigging), and runs a measured trial if you still want one. |
 | `superhive-asset-listing` | You want to sell a finished asset on Superhive (formerly Blender Market): rules check, 2:1 showcase and wireframe images, English product page, license and price options. It never logs in or publishes for you. |
 
 ## Requirements
@@ -29,7 +29,8 @@ Then open Blender, connect the MCP add-on, and ask for example "make a game-read
 ## What the plugin runs, sends and fetches
 
 - The skills tell Claude to run the Python scripts in each skill's `scripts/` folder inside your Blender, through your MCP server. The scripts create and edit objects, bake textures, render images and write `.blend`, PNG and FBX files into the folder you choose.
-- The scripts send nothing over the network.
+- For a large bake, `blender-game-prop` can ask Claude to start a second Blender in background mode from a shell (`blender -b ... --python bake_headless.py`). It reads your saved `.blend`, writes PNG files and never saves the `.blend`.
+- The scripts send nothing over the network. The generator route of `blender-sculpt-triage` may use a paid 3D generator; Claude states the cost and waits for your yes first.
 - `superhive-asset-listing` asks Claude to read Superhive's public rule pages again before each listing, with the web tool of your host.
 - No skill logs in to any account, enters payment details or presses publish. Those steps stay with you.
 

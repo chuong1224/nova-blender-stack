@@ -1,11 +1,11 @@
 ---
 name: blender-sculpt-triage
-description: "Use when the user wants the agent to sculpt or build a face, head, human body, character or creature (organic forms) in Blender through MCP, or to sculpt from a reference image. Trigger phrases: sculpt a character face, sculpt a human body, sculpt from this image, can the agent sculpt, organic sculpt, brush strokes through MCP; also Vietnamese requests such as sculpt mat nhan vat, dung dau nguoi bang Blender MCP, agent co sculpt duoc khong. Examples - can you sculpt my character's face through Blender MCP; build a correctly proportioned head blockout so I can sculpt it by hand. It states the agent's real ability first, recommends a route (hand sculpting, an openly licensed base body, or a measured agent blockout) and, for a trial, builds SDF blockouts through OpenVDB and draws real brush strokes with measurements. Do not use when the user builds a hard-surface item such as a weapon, armor or prop (use blender-game-prop), for shortcut questions from someone sculpting by hand, or for general anatomy questions."
+description: "Use when the user wants the agent to sculpt or build a face, head, human body, character or creature (organic forms) in Blender through MCP, or to sculpt from a reference image. Trigger phrases: sculpt a character face, sculpt a human body, sculpt from this image, can the agent sculpt, organic sculpt, brush strokes through MCP, clean a generated character mesh; also Vietnamese requests such as sculpt mat nhan vat, dung dau nguoi bang Blender MCP, agent co sculpt duoc khong. Examples - can you sculpt my character's face through Blender MCP; build a proportioned head blockout for hand sculpting. It states the agent's real ability first, recommends a route (hand sculpting, an open base body, a measured blockout, or a generated mesh cleaned for rigging) and, for a trial, builds SDF blockouts and draws measured brush strokes. Do not use for a hard-surface item such as a weapon, armor or prop (use blender-game-prop), for shortcut questions from someone sculpting by hand, or for general anatomy questions."
 ---
 
 # blender-sculpt-triage
 
-> **Version 2.0.0** · Pattern: Domain-Specific Intelligence · Type: Runbooks · Plugin: Nova Blender Stack
+> **Version 2.1.0** · Pattern: Domain-Specific Intelligence · Type: Runbooks · Plugin: Nova Blender Stack
 
 ## Purpose
 
@@ -43,8 +43,21 @@ Then recommend:
 | Wants the agent to do most of it, accepts lower than the reference | **An openly licensed base body** (for example MakeHuman/MPFB CC0), then adjust it to the proportions | anyone can get the same base body; the value must be in the clothes, hair, rig; credit the open source if the marketplace asks |
 | Only needs proportioned forms, to prepare for a sculptor | **Agent blockout** (`sdf_vdb.py`) | not for use as a final product |
 | The user still wants the agent to try sculpting | **Trial on the single hardest part** (head and face), 4 images, the user scores | one agent session; the result may still fail |
+| Wants a whole character fast and accepts a generated look | **Mesh from a 3D generator** (Hunyuan3D, Tripo, Meshy, or the `generate_3d` tool of MCP for Blender), then clean, split, rig and weight it in Blender: **generator route** below | credits or GPU time; one fused, heavy shell that needs cleaning and splitting; the right to sell depends on the generator's licence terms, and Superhive has no rule written for AI content (checked 01/12/2026), only that the seller must be allowed to sell every file |
 
-Respect the user's decision. If there is a trial, follow the **trial workflow** below exactly.
+Respect the user's decision. If there is a trial, follow the **trial workflow** below exactly. For a generated mesh, follow the **generator route**.
+
+## Generator route (when the user chooses a generated mesh)
+
+Before spending a credit, tell the user the cost and get a yes. Steps 1, 2 and 4–7 come from an outside guide and are **not yet verified** in this project; the cleaning script of step 3 was tested on deliberately broken meshes. Details: `references/generator-route.md`.
+
+1. **Turnaround input:** orthographic front, side and back views, A-pose, **empty hands** (a held object melts into the mesh), each view in its own image slot. A side view put in the back slot gives the character a second face on the back of the head.
+2. **Generate, import, look:** one character per generation. Check the scale with the bounding box and take `look` from front, side and back.
+3. **Clean before any bone** with `scripts/generated_mesh.py`: `inspect` for the numbers (pieces and their face counts), `clean` on a copy (transform and modifiers applied, vertices merged, loose vertices and edges removed, faces outward, feet on Z = 0, centred). Small face islands (crumbs) are only counted; pass `min_island_faces` to delete them, otherwise they skew the floor and the centre. Then `decimate_copy` to the triangle budget and bake the colour from the full mesh onto it. Turn the model to face −Y yourself, from an image.
+4. **Split the fused shell** into parts (head, torso, arms, coat…) by selection.
+5. **Rig:** joints read from a grid render into a `joints.json`, then bones with Mixamo names so Unity maps them automatically.
+6. **Weights:** torso and coat get 0 on arm bones (otherwise the coat stretches when the arm lifts); hands get 1.0 on the hand bones.
+7. **Animate on one rest pose,** check foot sliding and loop seams by numbers, export FBX.
 
 ## Trial workflow (when the user chooses an agent trial)
 
@@ -92,12 +105,13 @@ Real result of the original project: 3 Close (camera, lighting, colour), 3 Miss 
 
 ```python
 import sys; sys.path.append(r"<skill folder>/scripts")
-import sdf_vdb as sv, sculpt_strokes as ss
+import sdf_vdb as sv, sculpt_strokes as ss, generated_mesh as gm
 ```
 
 | Script | Main functions |
 |---|---|
 | `sdf_vdb.py` | shapes `ellipsoid`, `sphere`, `capsule`; operations `smooth_union`, `smooth_subtract`, `tilt`; `build_mesh(sdf_fn, bounds, step, name)` → `(object, vertex count, seconds)` |
+| `generated_mesh.py` | `inspect`, `clean` (on a copy; `min_island_faces` deletes crumbs), `decimate_copy` (on a copy, modifiers applied) — generator route, step 3 |
 | `sculpt_strokes.py` | `prepare`, `view`, `pick_brush`, `stroke` (returns the point count and the brush direction set), `segment`, `line`, `arc`, `on_surface`, `path`, `ray`, `section`, `snapshot`, `restore` |
 
 Example distance function for a stylized female head (24–30 shapes, with proportions measured from the reference image): `references/evidence-three-attempts.md`, section "Shapes and measurements used".
@@ -105,6 +119,7 @@ Example distance function for a stylized female head (24–30 shapes, with propo
 ## Output contract
 
 - An answer to the decision gate with an "if … then choose …" recommendation.
+- If the generator route runs: the original generated mesh untouched, the `_Clean` and `_LOD` copies, `inspect` numbers before and after, images from front, side and back, and which of steps 4–7 were done.
 - If a trial runs: a `.blend` file, 4 images (front, profile, 3/4, back), an image side by side with the reference, the six-item score table, a list of errors met (including the agent's own) and the remaining work.
 
 ## Activation tests
@@ -113,6 +128,7 @@ Example distance function for a stylized female head (24–30 shapes, with propo
 1. "We have Blender MCP now, can you sculpt a female character's face?" → activates, answers the decision gate first.
 2. "Sculpt the character's head from this reference image." → activates, analyses the image, states the limits, recommends a route.
 3. "Build a correctly proportioned human head blockout so I can keep sculpting by hand." → activates, takes the blockout route.
+4. "Generate a character with Tripo and clean it up in Blender for rigging." → activates, takes the generator route after stating the cost.
 
 **Negative:**
 1. "Build a game-ready sword and bake the textures." → does not activate; use `blender-game-prop`.

@@ -21,6 +21,8 @@ Read when: fixing the budget (step 0), building stages A–D (steps 2–4), or h
 
 A script counted these numbers after applying modifiers.
 
+> Measured on the finished file (01/12/2026, `mesh_check.compare_brief`): the size numbers above are the **design** numbers. The model ended with a 0.713 m blade mesh (6.6 mm inside the guard, 706.4 mm visible), a 7.97 cm guard and a 2.92 × 2.34 cm grip; the scabbard body matches (4.2 × 1.7 cm). The triangle counts are measured. Write sizes into a brief file from now on: `references/brief-and-gaps.md`.
+
 ## Stage order (from a mecha modeling guide, hard-surface part)
 
 1. **A — blockout**: boxes and cylinders at real size. Only to fix proportions and the relations between parts.

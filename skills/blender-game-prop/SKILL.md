@@ -5,7 +5,7 @@ description: "Use when the user wants to build a game-ready hard-surface prop in
 
 # blender-game-prop
 
-> **Version 2.0.0** · Pattern: Sequential Workflow · Type: Code Scaffolding & Templates · Plugin: Nova Blender Stack
+> **Version 2.1.1** · Pattern: Sequential Workflow · Type: Code Scaffolding & Templates · Plugin: Nova Blender Stack
 
 ## Purpose
 
@@ -38,6 +38,8 @@ Before building, settle with the user (or take from the design document):
 4. Target engine (Unreal: DirectX normal, ORM; Unity: OpenGL normal).
 5. Colour palette and materials (hex).
 6. Meaningful English object names: `Sword_Blade`, `Scabbard_Body`… Never leave default names such as `Cube.001`.
+7. **Write these numbers to a brief file** (`<item>_brief.json`, next to the `.blend`, outside git) before the first vertex: one entry per part with its size and triangle budget, grouped by assembly. Format and fields: `references/brief-and-gaps.md`. From then on `mesh_check.compare_brief(path)` compares the scene with the file after every stage. A number fixed only in the chat drifts unnoticed: on the real sword set the guard ended 4.7 mm wider and the visible blade 6.4 mm longer than the design numbers, and no step caught it.
+8. If the user gives a reference image, ask for **orthographic** front, side and top views, one view per file, plain background. A perspective photo cannot be measured; ask for any missing size in numbers ("the handle is 4 cm wide").
 
 A sample budget from a real run: `references/blockout-and-detail.md`, section "Sample budget".
 
@@ -49,7 +51,7 @@ A sample budget from a real run: `references/blockout-and-detail.md`, section "S
 
 ### Step 2 — Stage A: blockout
 
-Build with primitives at real size. Take `look` from 2 angles (front, 3/4). Compare sizes with `o.dimensions`.
+Build with primitives at real size. Take `look` from 2 angles (front, 3/4). Compare sizes with `mesh_check.compare_brief(brief)`: it lists every part off its size by more than `size_tol_mm`, every part missing from the file and every mesh the brief does not list. Run it again at the end of steps 3 and 4.
 
 ### Step 3 — Stage B: cross-sections and bevels
 
@@ -73,10 +75,13 @@ Build with primitives at real size. Take `look` from 2 angles (front, 3/4). Comp
 
 Run `scripts/mesh_check.py` → `check(["SWORD","SCABBARD"])` prints JSON for each object and the total: triangles, open edges, non-manifold edges, zero-area faces, loose vertices, duplicate vertices, faces with more than 4 vertices, missing UV, materials.
 
+Then run `mesh_check.gaps([assembly], tol_mm=...)` **once per assembly** (`SWORD`, then `SCABBARD`; a sword sits inside its scabbard with a gap on purpose). It measures the gap in mm between every pair of parts and groups the parts that touch. `mesh_check.check` cannot see a floating part: an earlier test prop passed it with 0 errors while its plate floated 4.631 mm from the body. Read every pair's `kind` (`overlap`, `embedded`, `gap`), not only the gaps; a pair marked `undecided` is within half a sample step above the tolerance and does not count as contact. Cost: usually under a second per assembly; two parallel 0.5 m plates 0.105 mm apart took 23 s for one pair.
+
 Pass thresholds:
 - Total triangles ≤ budget.
 - 0 non-manifold edges · 0 zero-area faces · 0 loose vertices · 0 duplicate vertices.
 - Open edges only in hidden places, **on purpose** (inside the scabbard, inner face of a band, strand cards). List them in the report.
+- `gaps`: one group per assembly (`pass: true`), measured in the **asset pose** (`roots_off_pose` empty). Tolerance: one texel, `1000 / px_per_m` mm from `uv_stats` (0.17 mm for the sword set at 5,734 px/m); a smaller gap cannot show in the texture. Before UVs exist, use 0.1 mm.
 
 ### Step 6 — UV, high-detail mesh, bake
 
@@ -88,6 +93,7 @@ Pass thresholds:
    - `bake(channel, ...)` does **one channel** per call: checks the asset pose, makes the game meshes invisible to rays, sets the AO distance, temporarily links emission on **every** high-detail material for BaseColor/Metallic, writes the image through a target node on **every** game-mesh material (every slot), saves a PNG; when it finishes or fails, it always restores the scene.
    - Every material needs exactly one Principled BSDF linked to the Output.
 4. Call `bake` for each channel in a **separate MCP call** (gotcha 13). After each call, measure the mean and coverage of the image with `bake_textures.image_stats`.
+5. **At 4K, prefer the background bake.** Save the file in the asset pose (with the `HP_` copies), then run `scripts/bake_headless.py` from a shell: `blender -b <item>.blend --python bake_headless.py -- --prefix T_Sword --size 4096 --folder <textures> --collections SWORD SCABBARD`. It has no MCP wait limit, never saves the `.blend`, writes the PNGs and a `<prefix>_bake.json` with seconds and image stats per channel, and exits 1 on any error (missing collection, no mesh left after `--exclude`, a failed pose or high-detail check), with the error in the JSON; a missing argument exits 2. Then, in the MCP session, `bake_textures.load_baked(prefix, folder)` loads the PNGs for step 7. On the sword set: 5 channels at 4K in one run, 375 s on the CPU, images matching the MCP bake (mean difference ≤ 0.0007). Details: `references/bake-and-export.md`, section "Background bake".
 
 ### Step 7 — Pack textures and export
 
@@ -98,7 +104,7 @@ Pass thresholds:
 4. `remove_bake_nodes(game)` removes `BAKE_TARGET` nodes left in the final material. The `HP_` materials keep their node; to clean them too, also call `remove_bake_nodes([bpy.data.objects["HP_" + o.name] for o in game])` after step 7.2.
 5. **Before exporting**: return the root empty and hanging parts (tassel, cord) to the asset pose if they were rotated for a shot.
 6. `export_fbx(object_names, path)` — `object_names` is a **list of object names**, not a collection. It raises if a root empty is not in the asset pose, or if an object still has an `HP_<name>` copy and its matrix differs from that copy (this catches a tassel still rotated); `-Y` forward, `Z` up, `path_mode='STRIP'`. Read the log: no line "cannot compute/export tangent space" may remain.
-7. Run `mesh_check.check` one last time.
+7. Run `mesh_check.check` one last time, then `mesh_check.compare_brief(brief)` and `gaps` per assembly in the asset pose.
 
 ### Step 8 — Report and handover
 
@@ -118,7 +124,7 @@ Report in three parts: done · checked (measurements quoted exactly) · remainin
 10. **The temporary Emission link must be made on EVERY material of the HIGH-DETAIL mesh** (the bake source), even when the game mesh uses the same material; the target image sits in the active node on the GAME-mesh materials. Two failures seen, both giving black images at 0%: (a) linking on the final material of the game mesh (the material that reads the baked images itself) and overwriting the old file; (b) taking "high-detail materials minus game-mesh materials" — on the first bake both meshes share materials, so the set is empty.
 11. **The world's default AO ray distance is 10 m**: rays hit neighbouring objects and the overlapping mesh, giving dark blotches. Set `scene.world.light_settings.distance` to about 0.003 m for groove AO.
 12. **A game mesh overlapping the high-detail mesh must be invisible to rays**: turn off `visible_camera/diffuse/glossy/shadow/transmission/volume_scatter`. Setting `hide_render=True` makes the bake fail with "not enabled for rendering". AO nodes inside materials are affected too (speckled surface).
-13. **An MCP call has a wait limit of about 180 seconds**: baking 3 channels at 4K on the CPU goes past it. Blender still finishes in the background. One channel per call; after a timeout, check the files on disk (write time) before running again.
+13. **An MCP call has a wait limit of about 180 seconds**: baking 3 channels at 4K on the CPU goes past it (one channel takes 62–68 s, AO 113–114 s on the sword set). Blender still finishes in the background. One channel per call, or the background bake of step 6.5; after a timeout, check the files on disk (write time) before running again.
 14. **Baked images live in memory** ("Baking map saved to internal image"). Call `image.save()` with an explicit path.
 15. **Faces with more than 4 vertices stop FBX from exporting tangents** → the normal map is wrong in the engine. Triangulate before exporting.
 16. **Long thin UV islands (blade, scabbard) lower the coverage** (31.9% on the sword set). To raise it, cut long islands or repack; state the number in the report.
@@ -143,8 +149,9 @@ import hard_surface, mesh_check, bake_textures, game_export
 | Script | Main functions | Used in step |
 |---|---|---|
 | `hard_surface.py` | `lathe`, `torus`, `put_mesh`, `add_bevel`, `split_ngons`, `project_to_surface`, `tube_along` | 2–4 |
-| `mesh_check.py` | `check`, `uv_stats` | 5, 6, 7 |
-| `bake_textures.py` | `game_meshes`, `check_asset_pose`, `make_highpoly`, `make_images`, `bake`, `image_stats` | 6 |
+| `mesh_check.py` | `check`, `uv_stats`, `gaps`, `compare_brief`, `load_brief` | 0, 2–7 |
+| `bake_textures.py` | `game_meshes`, `check_asset_pose`, `make_highpoly`, `make_images`, `bake`, `load_baked`, `image_stats` | 6 |
+| `bake_headless.py` | run with `blender -b <file> --python bake_headless.py -- …` (not imported) | 6 |
 | `game_export.py` | `pack_textures`, `final_material`, `triangulate_ngons`, `remove_bake_nodes`, `export_fbx` | 7 |
 
 ## Output contract
@@ -153,7 +160,7 @@ import hard_surface, mesh_check, bake_textures, game_export
 - Game meshes with modifiers applied, English names, UVs, one image-reading material.
 - PNG image set: BaseColor, Roughness, Metallic, Normal, Normal_DX, AO, ORM.
 - FBX files per group, exported in the asset pose, with no tangent warnings.
-- Final mesh-check JSON and UV measurements.
+- Final mesh-check JSON and UV measurements, the brief file and the final `compare_brief` and `gaps` results.
 - A three-part report with images.
 
 ## Activation tests
@@ -162,6 +169,7 @@ import hard_surface, mesh_check, bake_textures, game_export
 1. "Make me a game-ready sword and scabbard in Blender." → activates, runs the 8 steps.
 2. "Bake a 4K texture set for this shield, then export FBX for Unreal." → activates, goes straight to steps 6–7.
 3. "Count the triangles and check the mesh errors of this shoulder armor." → activates, step 5.
+4. "Check that no part of this prop is floating." → activates, step 5 `gaps` per assembly.
 
 **Negative:**
 1. "Sculpt a female character's face from this photo." → does not activate; use `blender-sculpt-triage`.

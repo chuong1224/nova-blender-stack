@@ -261,6 +261,29 @@ def bake(channel, prefix, game, folder, samples=None, extrusion=0.0012, ray=0.00
     return done, img.filepath_raw
 
 
+
+def load_baked(prefix, folder, channels=None):
+    """Load <prefix>_<channel>.png from `folder` into the images pack_textures and final_material
+    read (after bake_headless.py ran in a background Blender). Keeps each channel's colour space.
+    Returns {channel: [width, height]}; raises if a PNG is missing."""
+    out = {}
+    for k, (_, cs) in CHANNELS.items():
+        if channels and k not in channels:
+            continue
+        path = os.path.join(folder, f"{prefix}_{k}.png")
+        if not os.path.isfile(path):
+            raise FileNotFoundError(path)
+        name = f"{prefix}_{k}"
+        old = bpy.data.images.get(name)
+        if old:
+            bpy.data.images.remove(old)
+        im = bpy.data.images.load(path)
+        im.name = name
+        im.colorspace_settings.name = cs
+        out[k] = list(im.size)
+    return out
+
+
 def image_stats(name, print_result=True):
     """Mean RGB and percent of pixels that differ from the background colour (a fully black image means
     a broken bake)."""
