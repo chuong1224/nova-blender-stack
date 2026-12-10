@@ -5,7 +5,7 @@ description: "Use when the user wants the agent to sculpt or build a face, head,
 
 # blender-sculpt-triage
 
-> **Version 2.2.0** · Pattern: Domain-Specific Intelligence · Type: Runbooks · Plugin: Nova Blender Stack
+> **Version 2.3.0** · Pattern: Domain-Specific Intelligence · Type: Runbooks · Plugin: Nova Blender Stack
 
 ## Purpose
 
@@ -46,6 +46,15 @@ Then recommend:
 | Wants a whole character fast and accepts a generated look | **Mesh from a 3D generator** (Hunyuan3D, Tripo, Meshy, or the `generate_3d` tool of MCP for Blender), then clean, split, rig and weight it in Blender: **generator route** below | credits or GPU time; one fused, heavy shell that needs cleaning and splitting; the right to sell depends on the generator's licence terms, and Superhive has no rule written for AI content (checked 01/12/2026), only that the seller must be allowed to sell every file |
 
 Respect the user's decision. If there is a trial, follow the **trial workflow** below exactly. For a generated mesh, follow the **generator route**.
+
+## Stop rules (every route)
+
+1. **Never change the route or method silently.** When the chosen route or one of its steps fails or cannot be done (the generator is off or out of credits, the mesh cannot be cleaned, a brush stroke does not move the surface), stop and tell the user: what failed, what you would do instead, and what that changes (cost, look, time). Continue only after the user agrees. Never switch to another route (for example from a generated mesh to a blockout) and report the result as if the plan had been followed.
+2. **Two failed fixes, then roll back.** A problem is one measured target that fails: one lip edge, one joint position, one weight area. One attempt is one complete fix: in the trial, one whole feedback loop of step 6, however many stroke rounds it takes; on the generator route, one change plus its measurement.
+   - Before the first attempt, keep a restore point that later steps do not overwrite. In the trial: `ss.snapshot(obj, bpy.path.abspath("//<name>_before_fix.npy"))`, a file apart from the per-stroke snapshots; it only fits while the vertex count is unchanged, so take a new one after a remesh. On the generator route: `bpy.ops.wm.save_as_mainfile(filepath=bpy.path.abspath("//<name>_before_fix.blend"), copy=True)`. On the blockout route: keep the last formula that passed; a fix is a rebuild with a new VDB name.
+   - If two attempts do not pass, stop fixing. Go back to the restore point (a reopened restore copy must be saved back under the working file name) and split the problem into a smaller piece.
+   - Report both attempts with their numbers. Do not start a third attempt on top of two failed ones.
+   - This limit is per problem. The limit of 3 comparison rounds in the trial is for the whole result.
 
 ## Generator route (when the user chooses a generated mesh)
 
@@ -120,6 +129,7 @@ Example distance function for a stylized female head (24–30 shapes, with propo
 ## Output contract
 
 - An answer to the decision gate with an "if … then choose …" recommendation.
+- Every stop under the stop rules: a route or method changed with the user's agreement, and each roll-back with the numbers of both failed attempts.
 - If the generator route runs: the original generated mesh untouched, the `_Clean` and `_LOD` copies, `inspect` numbers before and after, images from front, side and back, the `joints.json`, the `rig_checks` numbers (joints outside, pole angle, foot slide, loop seam, lowest point), the FBX and its re-import check, and which of steps 4–7 were done.
 - If a trial runs: a `.blend` file, 4 images (front, profile, 3/4, back), an image side by side with the reference, the six-item score table, a list of errors met (including the agent's own) and the remaining work.
 

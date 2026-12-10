@@ -5,7 +5,7 @@ description: "Use when the user wants to build a game-ready hard-surface prop in
 
 # blender-game-prop
 
-> **Version 2.1.1** · Pattern: Sequential Workflow · Type: Code Scaffolding & Templates · Plugin: Nova Blender Stack
+> **Version 2.2.0** · Pattern: Sequential Workflow · Type: Code Scaffolding & Templates · Plugin: Nova Blender Stack
 
 ## Purpose
 
@@ -27,6 +27,14 @@ This is work an agent does **well**: the shape can be described with sizes, cros
 ## Workflow: step 0 and 8 build steps
 
 Every step ends with **one look-back image** (`look`) and **one measurement made by a script**. Do not merge several stages into one invisible call.
+
+### Stop rules (every step)
+
+1. **Never change the method silently.** When the method the user asked for, or the one this workflow names (a `lathe` profile, a pattern baked from the high-detail mesh instead of modelled), fails or cannot be done, stop and tell the user: what failed, what you would do instead, and what that changes (triangles, look, time). Continue only after the user agrees. Never swap in another method and report the result as if the plan had been followed.
+2. **Two failed fixes, then roll back.** A problem is one measured target that fails: a part off its brief size, a floating part, a black bake channel. One attempt is one change plus its measurement.
+   - Before the first attempt, save a restore copy: `bpy.ops.wm.save_as_mainfile(filepath=bpy.path.abspath("//<item>_before_fix.blend"), copy=True)`. The working file can still be saved when a step needs it (step 6.5).
+   - If two attempts do not pass, stop fixing. Reopen the restore copy, save it back under the working file name, and split the problem into a smaller piece.
+   - Report both attempts with their numbers. Do not start a third attempt on top of two failed ones.
 
 ### Step 0 — Brief and budget
 
@@ -108,7 +116,7 @@ Pass thresholds:
 
 ### Step 8 — Report and handover
 
-Report in three parts: done · checked (measurements quoted exactly) · remaining/risks. Attach images: overview, detail close-up, wireframe. To sell the asset → switch to `superhive-asset-listing`.
+Report in three parts: done · checked (measurements quoted exactly) · remaining/risks. List every stop under the stop rules (method changed with the user's agreement, roll-backs) in the remaining/risks part. Attach images: overview, detail close-up, wireframe. To sell the asset → switch to `superhive-asset-listing`.
 
 ## Gotchas (paid for in real runs)
 
