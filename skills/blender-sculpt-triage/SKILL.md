@@ -58,7 +58,7 @@ Respect the user's decision. If there is a trial, follow the **trial workflow** 
 
 ## Generator route (when the user chooses a generated mesh)
 
-Before spending a credit, tell the user the cost and get a yes. Steps 3–7 were run on a stand-in mesh built to look like generator output (fused, dense, wrong scale and facing, crumbs, detached hands); steps 1 and 2, the generation itself, are **not yet verified** in this project. Details and every measurement: `references/generator-route.md`. When the target is a game engine, also read its section "Engine target" before step 2: settings to pick in the generator and checks to run in the engine, taken from a published walkthrough and not yet verified here.
+Before spending a credit, tell the user the cost and get a yes. Steps 3–7 were run on a stand-in mesh built to look like generator output (fused, dense, wrong scale and facing, crumbs, detached hands); steps 1 and 2, the generation itself, are **not yet verified** in this project. Details and every measurement: `references/generator-route.md`. When the target is a game engine, also read its section "Engine target" before step 2: settings to pick in the generator (from a published walkthrough, not yet verified here), and the export and engine checks for Unreal (measured on a test character).
 
 1. **Turnaround input:** orthographic front, side and back views, A-pose, **empty hands** (a held object melts into the mesh), each view in its own image slot. A side view put in the back slot gives the character a second face on the back of the head.
 2. **Generate, import, look:** one character per generation. Check the scale with the bounding box and take `look` from front, side and back; read which way the face looks from the front image. If the generator also textures the model, unwrap the UVs before texturing and remove baked lighting from the textures. Do not use the generator's own rig on this route: steps 3–7 rebuild the mesh and the rig in Blender. Texturing in the generator may cost extra credits; state that cost with the generation cost. For Unreal, the walkthrough rigs in the generator on the UE5 Mannequin preset and skips Blender; that is another route ("Engine target" in the reference), so ask before taking it.
@@ -66,7 +66,7 @@ Before spending a credit, tell the user the cost and get a yes. Steps 3–7 were
 4. **Keep one skin in one mesh.** Cutting the fused body into head, torso, arms and legs opened 568 edges at the cuts: holes at the neck, shoulders and hips once it moves. Mark the regions with vertex groups instead; split only what is really separate (a coat, a hat).
 5. **Rig:** joints into a `joints.json`, bones with Mixamo names (`mixamorig:Hips`…) so Unity maps them. The `rig_checks` functions take bone names as arguments, so they also work with other bone names. Measure joints on the mesh, not only from a proportion table: the table put the wrist 71 mm past the end of the forearm, in the gap before the detached hand. Check with `scripts/rig_checks.py` `joints_inside` in the rest pose: every joint must be inside the mesh. Give the knees a slight forward bend in the rest pose.
 6. **Weights:** automatic weights, then the rules: torso and coat get 0 on the arm, forearm and hand bones (the shoulder bone may keep its weight); hands get 1.0 on the hand bones. Measure: raise the arm 80° and read how far the chest moves.
-7. **Animate on one rest pose with IK on the legs.** Do not key rotations on bones of the IK chain: hand-set keys bent the knees backwards and the solver kept that bend. Pick the pole angle with `rig_checks.pick_pole_angle` on both thighs (no thigh twist, knee forward; the angles are put back if none qualifies). Turn off "inherit rotation" on the foot bones, or the toes slide and sink. Check with `foot_slide`, `loop_seam` and `lowest_point`. Before export, play one animation with real movement and look for collapsed shoulders, knees bending backwards and clothes passing through the body. Export FBX with the skeleton included and the animations in place (no horizontal root motion), then re-import to check bones, groups, size and frames.
+7. **Animate on one rest pose with IK on the legs.** Do not key rotations on bones of the IK chain: hand-set keys bent the knees backwards and the solver kept that bend. Pick the pole angle with `rig_checks.pick_pole_angle` on both thighs (no thigh twist, knee forward; the angles are put back if none qualifies). Turn off "inherit rotation" on the foot bones, or the toes slide and sink. Check with `foot_slide`, `loop_seam` and `lowest_point`. Before export, play one animation with real movement and look for collapsed shoulders, knees bending backwards and clothes passing through the body. Export FBX with the skeleton included and the animations in place (no horizontal root motion), then re-import to check bones, groups, size and frames. For Unreal, export with `engine_export.export_character_fbx` (data in centimetres, armature object named `Armature`) and run "Check in Unreal" in the reference when Unreal is available (gotchas 14–15).
 
 ## Trial workflow (when the user chooses an agent trial)
 
@@ -109,12 +109,14 @@ Real result of the original project: 3 Close (camera, lighting, colour), 3 Miss 
 11. **The Blender 5.x brush API differs from older versions**: see `references/blender5-brush-api.md` (strokes no longer take `pen_flip`, the radius is `unprojected_size` as a diameter, directions depend on the brush, symmetry lives on `mesh.use_mirror_x`, brushes are picked with `brush.asset_activate`).
 12. **Measuring in Sculpt mode reads old numbers**: switch to Object mode before `ray_cast` so the mesh is updated. `section` does this itself.
 13. **A hasty conclusion is also a mistake**: the first time, the agent said "I cannot sculpt" before trying. Speak from evidence: run a bounded trial, score it, then conclude.
+14. **The usual FBX scale options give a wrong skeleton in Unreal**: through the Unreal MCP import tool, `FBX_SCALE_UNITS` made the whole character 100 times too small and `FBX_SCALE_NONE` gave a right-sized mesh on a skeleton 100 times too small; the default editor importer left a scale of 100 on the root bone. The import log warned about none of it. `engine_export.export_character_fbx` converts the data to centimetres and came in right through both importers.
+15. **An armature object not named `Armature` becomes an extra root bone** in Unreal (`Character_Rig` above `root`). Rename it to `Armature` before export.
 
 ## Scripts
 
 ```python
 import sys; sys.path.append(r"<skill folder>/scripts")
-import sdf_vdb as sv, sculpt_strokes as ss, generated_mesh as gm, rig_checks as rc
+import sdf_vdb as sv, sculpt_strokes as ss, generated_mesh as gm, rig_checks as rc, engine_export as ee
 ```
 
 | Script | Main functions |
@@ -122,6 +124,7 @@ import sdf_vdb as sv, sculpt_strokes as ss, generated_mesh as gm, rig_checks as 
 | `sdf_vdb.py` | shapes `ellipsoid`, `sphere`, `capsule`; operations `smooth_union`, `smooth_subtract`, `tilt`; `build_mesh(sdf_fn, bounds, step, name)` → `(object, vertex count, seconds)` |
 | `generated_mesh.py` | `inspect`, `clean` (on a copy; `min_island_faces` deletes crumbs, `turn_deg`, `height_m`), `decimate_copy` (on a copy, modifiers applied) — generator route, step 3 |
 | `rig_checks.py` | `joints_inside`, `pick_pole_angle`, `foot_slide`, `loop_seam`, `lowest_point` — generator route, steps 5–7 |
+| `engine_export.py` | `export_character_fbx` (FBX for Unreal with the data in centimetres; undoes its changes, refuses what it cannot convert) — generator route, step 7 |
 | `sculpt_strokes.py` | `prepare`, `view`, `pick_brush`, `stroke` (returns the point count and the brush direction set), `segment`, `line`, `arc`, `on_surface`, `path`, `ray`, `section`, `snapshot`, `restore` |
 
 Example distance function for a stylized female head (24–30 shapes, with proportions measured from the reference image): `references/evidence-three-attempts.md`, section "Shapes and measurements used".
@@ -130,7 +133,7 @@ Example distance function for a stylized female head (24–30 shapes, with propo
 
 - An answer to the decision gate with an "if … then choose …" recommendation.
 - Every stop under the stop rules: a route or method changed with the user's agreement, and each roll-back with the numbers of both failed attempts.
-- If the generator route runs: the original generated mesh untouched, the `_Clean` and `_LOD` copies, `inspect` numbers before and after, images from front, side and back, the `joints.json`, the `rig_checks` numbers (joints outside, pole angle, foot slide, loop seam, lowest point), the FBX and its re-import check, and which of steps 4–7 were done.
+- If the generator route runs: the original generated mesh untouched, the `_Clean` and `_LOD` copies, `inspect` numbers before and after, images from front, side and back, the `joints.json`, the `rig_checks` numbers (joints outside, pole angle, foot slide, loop seam, lowest point), the FBX and its re-import check, the Unreal check when Unreal is available, and which of steps 4–7 were done.
 - If a trial runs: a `.blend` file, 4 images (front, profile, 3/4, back), an image side by side with the reference, the six-item score table, a list of errors met (including the agent's own) and the remaining work.
 
 ## Activation tests

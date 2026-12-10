@@ -66,13 +66,13 @@ No generator was switched on (Tripo, Meshy, Hunyuan3D and Hyper3D all off), so t
 | 7 foot inherits rotation | toes slid 30.35 mm and sank 44.09 mm; mesh 15.0 mm under the floor at the lowest frame |
 | 7 foot inherit rotation off | toes 0.0 mm / 0.03 mm; lowest vertex −0.1 mm; loop seam (frame 1 vs 25) 0.0 mm |
 | FBX export + re-import | 726,108 bytes; 22 bones, all `mixamorig:`; 22 vertex groups; 20,000 triangles; size 1.289 × 0.285 × 1.735 m |
-| FBX animation | keys came back on frames 2–25 for a 1–24 export: with `bake_anim_simplify_factor=0` the re-import equals the source shifted by exactly one frame (0.0 mm); with the default simplify the lowest hip height was 1 mm off *(live)*. Seen in Blender's importer; not checked in Unity or Unreal |
+| FBX animation | keys came back on frames 2–25 for a 1–24 export: with `bake_anim_simplify_factor=0` the re-import equals the source shifted by exactly one frame (0.0 mm); with the default simplify the lowest hip height was 1 mm off *(live)*. Seen in Blender's importer. In Unreal 5.8 (both importers, test character, 24 frames) the first key held Blender's frame 1 and the lowest pelvis key fell on Blender's frame 12: no shift. Not checked in Unity |
 
 `rig_checks.py` reproduced the hand measurements in background mode on a copy of the file: joints outside 0 (and both table wrists outside), pole −90° chosen, foot slide 0.0 / 0.03 mm, seam 0.0 mm, lowest −0.1 mm; with foot rotation inherited again: 30.35 / 44.09 mm and −15.0 mm.
 
-## Engine target (from a published walkthrough, read 10/12/2026; not verified here)
+## Engine target
 
-Source: a published walkthrough of Claude driving Unreal Engine 5.8 through MCP, which turns a Tripo character into the player character of a small game. **Nothing in this section has been run in this project**: no generator was switched on and no engine was installed on the test machine. Treat it as a checklist to try, and record the result.
+Two sources. The generator settings come from a published walkthrough of Claude driving Unreal Engine 5.8 through MCP, which turns a Tripo character into the player character of a small game (read 10/12/2026); **they are not verified here**, because no generator was switched on. The Unreal import part was **measured** on 10/12/2026 in Unreal Engine 5.8 with the Unreal MCP plugin, on a 1.80 m test character (8 bones, 2 material slots, a 24-frame action that lowers the pelvis 10 cm), not on a generated character.
 
 The walkthrough textures **and rigs** the character in the generator, then imports it into Unreal; it does not clean or rig in Blender. That is a different route from steps 3–7 of this skill, which rebuild the mesh and the rig. Choosing it is a route change under the Stop rules: tell the user, state the extra credits for texturing and rigging, and get a yes.
 
@@ -84,12 +84,31 @@ In the generator (items 2 and 3 also apply on this skill's route; items 4–6 on
 5. Preview at least one animation with real movement. Look for collapsed shoulders, knees bending backwards and clothes passing through the body.
 6. Export FBX with the skeleton included and the animations in place.
 
-In Unreal (either route):
-1. Import the FBX into its own folder. It must come in as a Skeletal Mesh.
-2. For later animation files, pick the existing skeleton and import animations only.
-3. Open the mesh and each animation. Check scale, facing, materials and joints before the character goes into a level.
-4. Play it: the character idles, walks, runs, jumps and turns without sliding or snapping to a T-pose, and the feet do not slide during walk and run.
-5. *This project's addition, not from the walkthrough:* check the first and last frame of each animation, because the one-frame shift in "FBX animation" above was seen in Blender's importer.
+### Export for Unreal (measured)
+
+Blender works in metres; Unreal in centimetres. The usual FBX scale options keep metre-sized bones in the file and put the ×100 into a scale. Same test character, two importers: the Unreal MCP import tool (`SkeletalMeshTools.import_file`, which uses the older FBX importer) and the default editor importer (Interchange, run as an automated import task):
+
+| Export | MCP import tool | Default editor importer |
+|---|---|---|
+| `FBX_SCALE_UNITS` | mesh 1.8 cm tall, pelvis 0.92 cm above the root: all 100 times too small | mesh 180 cm, root bone scale 100, pelvis 0.92 under it |
+| `FBX_SCALE_NONE` | mesh 180 cm but pelvis 0.92 cm above the root: mesh and skeleton disagree | mesh 180 cm, root bone scale 100, pelvis 0.92 under it |
+| `engine_export.export_character_fbx` (data in cm) | mesh 180 cm, root scale 1, pelvis 92 cm, keys moved 10 cm | the same |
+
+`export_character_fbx(armature_name, path)` converts the data to centimetres for the export (scene unit scale 0.01, armature scale ×100 applied to the armature and its child meshes, pose-bone location keys ×100 on a copy of the action), exports with `FBX_SCALE_NONE`, then undoes each change on its own (scale, unit scale, action and slot, selection) and returns the largest mesh-vertex difference after the restore (measured 6e-8 m; bones and the action are restored but not compared). It refuses, before touching anything: an armature scale other than 1, a scene unit scale other than 1.0, a call outside Object mode, shared armature or mesh data, an object hidden, unselectable or outside the view layer, a child mesh with a modifier other than Armature, Subdivision Surface or Triangulate (their settings may hold lengths that would not be scaled), a mesh whose parent type is not Object, a bone constraint that holds a length (drivers are not checked), NLA tracks, or object-level location keys. Measured: two exports in a row gave the same vertices and bone heads within 6e-8 m; an export that failed after the scene was converted (folder could not be created) left unit scale 1.0, armature scale 1, the 1.80 m height and the original action; shared armature data, a Solidify modifier, a Limit Location constraint, a hidden mesh and an NLA track were each refused with no file written.
+
+**Name the armature object `Armature`.** With any other name Unreal adds one extra root bone named after the object (measured: `Character_Rig` above `root`, 9 bones instead of 8); the function returns that name in `extra_root_bone`. Facing: exported with `-Y` forward, the character's bounding box centre sat 6.5 cm toward +Y in Unreal, on the same side as the UE5 Mannequin's (+6.9 cm). The test character's nose and toes point forward, so this reads as both facing +Y in mesh space; it is an inference from the bounding box, not a direct measurement of the face.
+
+### Check in Unreal
+
+1. Commit the Unreal project, then import into a folder of its own. It must come in as a Skeletal Mesh. For later animation files, pick the existing skeleton and import animations only.
+2. List that folder after the import (`AssetTools.find_assets` with an empty `name`): the list returned by `import_file` named only the mesh, although the skeleton, the animation and the materials were created too.
+3. Read the height (`SkeletalMeshTools.get_bounds`, centimetres) and compare it with the real height and with the Mannequin (`SKM_Manny_Simple`: 180.5 cm). The mesh size alone does not prove the skeleton is right: with `FBX_SCALE_NONE` the mesh was right and the skeleton 100 times too small. Check a bone too, for example the pelvis height from an animation key.
+4. Bones (`get_bone_names`): the right count, names and order; no extra root bone.
+5. Material slots (`get_material_slots`) match the Blender file.
+6. Animation length (`ObjectTools.get_properties` with `SequenceLength`, `NumberOfSampledKeys`): 24 frames at 30 fps gave 24 keys and 0.767 s. Check the first and last frame, and the frame of the lowest pose.
+7. Read the import log (`LogsToolset.GetLogEntries`, pattern `(?i)fbx|interchange`). It showed no warning in any of the cases above, including the broken ones.
+8. Play it (walkthrough item, not yet run here): the character idles, walks, runs, jumps and turns without sliding or snapping to a T-pose, and the feet do not slide during walk and run.
+9. Save the imported assets (`AssetTools.save_assets`) and commit again.
 
 ## Not done by the script
 

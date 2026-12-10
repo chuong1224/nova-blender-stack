@@ -2,6 +2,17 @@
 
 All notable changes to this plugin are recorded here. The format follows Keep a Changelog, and versions follow Semantic Versioning.
 
+## [1.5.0] - 2026-12-10
+
+### Fixed
+
+- `blender-game-prop` 2.3.0: `export_fbx` now uses the FBX scale option `FBX_SCALE_NONE`. With `FBX_SCALE_UNITS`, a mesh imported with the Unreal MCP import tool came in 100 times too small (a 2 m box was 2 cm tall) and the import log gave no warning. Measured in Unreal Engine 5.8: the new option gives the right size through both the MCP import tool and the default editor importer.
+
+### Added
+
+- `blender-game-prop` 2.3.0: a "Check in Unreal" checklist (size in cm against the brief, material slots, triangles, import log) with the measurements behind it.
+- `blender-sculpt-triage` 2.5.0: `engine_export.export_character_fbx` exports a rigged, animated character for Unreal with the data in centimetres, then puts the scene back. With the usual FBX scale options the skeleton came in 100 times too small through the MCP import tool, or with a scale of 100 on the root bone through the default editor importer. The new export gave a right-sized mesh and skeleton, root scale 1, and animation keys on the right frames through both. The "Engine target" section now separates the measured Unreal part from the generator part, which is still unverified, and adds a 9-step check in Unreal.
+
 ## [1.4.0] - 2026-12-10
 
 ### Added
@@ -35,6 +46,7 @@ All notable changes to this plugin are recorded here. The format follows Keep a 
 - `blender-sculpt-triage` 2.0.0: state an agent's real limits with organic sculpting, recommend a route, run a measured trial with real brush strokes.
 - `superhive-asset-listing` 2.0.0: prepare a Superhive listing kit with 2:1 showcase and wireframe images, an English product page, license and price options.
 
+[1.5.0]: https://github.com/chuong1224/nova-blender-stack/releases/tag/v1.5.0
 [1.4.0]: https://github.com/chuong1224/nova-blender-stack/releases/tag/v1.4.0
 [1.3.0]: https://github.com/chuong1224/nova-blender-stack/releases/tag/v1.3.0
 [1.2.0]: https://github.com/chuong1224/nova-blender-stack/releases/tag/v1.2.0

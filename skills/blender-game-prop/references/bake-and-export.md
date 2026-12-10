@@ -58,8 +58,34 @@ What the run taught:
 - A few bright specks along the blade edge: bake edge errors on the 0.8 mm bevel.
 - Speckled silver surface from bump noise at scale 900 being too strong.
 - High-contrast grinding marks on the blade.
-- The FBX files were not yet imported into Unreal.
+- The sword FBX files were not yet imported into Unreal (test files were; see "Check in Unreal").
 
 ## FBX settings used
 
-`use_selection=True`, `object_types={'MESH'}`, `apply_unit_scale=True`, `apply_scale_options='FBX_SCALE_UNITS'`, `mesh_smooth_type='FACE'`, `use_tspace=True`, `axis_forward='-Y'`, `axis_up='Z'`, `path_mode='STRIP'`, `add_leaf_bones=False`. Textures are delivered as a separate folder, not embedded.
+`use_selection=True`, `object_types={'MESH'}`, `apply_unit_scale=True`, `apply_scale_options='FBX_SCALE_NONE'`, `mesh_smooth_type='FACE'`, `use_tspace=True`, `axis_forward='-Y'`, `axis_up='Z'`, `path_mode='STRIP'`, `add_leaf_bones=False`. Textures are delivered as a separate folder, not embedded.
+
+The scale option was `FBX_SCALE_UNITS` until the Unreal check below; it is now `FBX_SCALE_NONE`.
+
+## Check in Unreal
+
+Measured on 10/12/2026 in Unreal Engine 5.8 with the Unreal MCP plugin, on a test box of 1.0 × 0.5 × 2.0 m (2 material slots, 24 triangles) exported with the axes above. The same file was imported two ways: with the Unreal MCP import tool (`StaticMeshTools.import_file`, which uses the older FBX importer) and with the default editor importer (Interchange, run as an automated import task).
+
+| Scale option | MCP import tool | Default editor importer |
+|---|---|---|
+| `FBX_SCALE_NONE` (now) | 100 × 50 × 200 cm | 100 × 50 × 200 cm |
+| `FBX_SCALE_UNITS` (before) | 1 × 0.5 × 2 cm | 100 × 50 × 200 cm |
+| `FBX_SCALE_CUSTOM` | 100 × 50 × 200 cm | 100 × 50 × 200 cm |
+| `FBX_SCALE_ALL` | 1 × 0.5 × 2 cm | 100 × 50 × 200 cm |
+
+The import log had no warning in any case. With `FBX_SCALE_NONE`, the material slot names and the triangle count came through unchanged (measured on that file only).
+
+Checklist, with the Unreal MCP tool used for each item:
+1. Commit the Unreal project, then import into a folder of its own (`/Game/<Check>/<item>`).
+2. List that folder after the import (`AssetTools.find_assets` with an empty `name`). The list returned by `import_file` named only the mesh, although materials were created too.
+3. Read the size (`StaticMeshTools.get_bounds`, centimetres) and compare it with the brief. Off by more than 1 %: stop. This is the only item that catches a scale error.
+4. Compare material slots (`get_material_slots`) and triangles (`get_triangle_count`, LOD 0) with the Blender file.
+5. Read the import log (`LogsToolset.GetLogEntries`, pattern `(?i)fbx|interchange`). No warning is required but not enough.
+6. Save the imported assets (`AssetTools.save_assets`) and commit again. Assets imported through MCP are not on disk until then.
+
+Not yet checked in Unreal: textures, the DirectX normal map, the ORM channels.
+

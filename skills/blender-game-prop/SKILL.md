@@ -111,8 +111,9 @@ Pass thresholds:
 3. `triangulate_ngons(game)` → faces with more than 4 vertices become triangles (only then can FBX export tangents).
 4. `remove_bake_nodes(game)` removes `BAKE_TARGET` nodes left in the final material. The `HP_` materials keep their node; to clean them too, also call `remove_bake_nodes([bpy.data.objects["HP_" + o.name] for o in game])` after step 7.2.
 5. **Before exporting**: return the root empty and hanging parts (tassel, cord) to the asset pose if they were rotated for a shot.
-6. `export_fbx(object_names, path)` — `object_names` is a **list of object names**, not a collection. It raises if a root empty is not in the asset pose, or if an object still has an `HP_<name>` copy and its matrix differs from that copy (this catches a tassel still rotated); `-Y` forward, `Z` up, `path_mode='STRIP'`. Read the log: no line "cannot compute/export tangent space" may remain.
+6. `export_fbx(object_names, path)` — `object_names` is a **list of object names**, not a collection. It raises if a root empty is not in the asset pose, or if an object still has an `HP_<name>` copy and its matrix differs from that copy (this catches a tassel still rotated); `-Y` forward, `Z` up, `path_mode='STRIP'`, scale option `FBX_SCALE_NONE` (gotcha 23). Read the log: no line "cannot compute/export tangent space" may remain.
 7. Run `mesh_check.check` one last time, then `mesh_check.compare_brief(brief)` and `gaps` per assembly in the asset pose.
+8. **When Unreal is available, check the FBX in the engine** before handing over: run the checklist in `references/bake-and-export.md`, section "Check in Unreal" (size in cm against the brief, material slots, triangle count, the import log). The size check is the one that catches a scale error; the log does not.
 
 ### Step 8 — Report and handover
 
@@ -142,6 +143,7 @@ Report in three parts: done · checked (measurements quoted exactly) · remainin
 20. **A merge function must never swallow the user's objects**: `join` deletes the joined objects. `make_highpoly` always merges a copy. Any new merge function must copy first.
 21. **Meshes with several materials**: every material slot of a game mesh needs a target node, otherwise the bake fails with "No active image found". The script loops over every slot.
 22. **`matrix_world` is not recomputed right away** after setting `location`/`rotation`: comparing matrices at that moment reads old numbers, so the pose check once let a wrongly posed export through in a test run. Call `bpy.context.view_layer.update()` before reading matrices; `check_asset_pose` does it. A hanging part rotated on its own for a shot (tassel, cord) is not caught by that function; `export_fbx` catches it when the part still has an `HP_<name>` copy. Always return hanging parts to the asset pose in step 7.5, before exporting.
+23. **The scale option `FBX_SCALE_UNITS` made the mesh 100 times too small in Unreal** when the agent imported it with the Unreal MCP import tool (it uses the older FBX importer): a 2 m box came in 2 cm tall, with no warning in the log. The default editor importer gave the right size for the same file. `export_fbx` now uses `FBX_SCALE_NONE`, measured right through both importers. Always read the size in Unreal (step 7.8).
 
 Details and original measurements for each gotcha: `references/bake-and-export.md`, `references/blockout-and-detail.md`. MCP operating errors (viewport context, wait limits, Blender 5 API changes): `references/mcp-blender.md`.
 

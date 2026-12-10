@@ -127,7 +127,12 @@ def triangulate_ngons(game):
 def export_fbx(object_names, path, forward='-Y', up='Z'):
     """Export exactly these objects (a list of OBJECT names, not a collection) to FBX.
     Raises if a root empty is not in the asset pose (origin, no rotation), or if an object that still has
-    an HP_<name> copy does not match it (a hanging part still rotated). Returns the file size (bytes)."""
+    an HP_<name> copy does not match it (a hanging part still rotated). Returns the file size (bytes).
+    Scale option FBX_SCALE_NONE: the unit x100 goes into the object transforms, which Unreal bakes into a
+    static mesh. Measured in Unreal 5.8 on a 1 x 0.5 x 2 m box: 100 x 50 x 200 cm through both the
+    Unreal MCP import tool and the default editor importer. FBX_SCALE_UNITS (used before) gave 1 x 0.5 x 2
+    cm through the MCP import tool, with no warning in the log. Static meshes only: for a rigged
+    character the bones need the data itself in centimetres."""
     from bake_textures import check_asset_pose, _check_hp_match   # share the pose checks
     objs = [bpy.data.objects[t] for t in object_names]
     check_asset_pose(objs)
@@ -142,7 +147,7 @@ def export_fbx(object_names, path, forward='-Y', up='Z'):
     if os.path.dirname(path):
         os.makedirs(os.path.dirname(path), exist_ok=True)
     bpy.ops.export_scene.fbx(filepath=path, use_selection=True, object_types={'MESH'},
-                             apply_unit_scale=True, apply_scale_options='FBX_SCALE_UNITS',
+                             apply_unit_scale=True, apply_scale_options='FBX_SCALE_NONE',
                              mesh_smooth_type='FACE', use_tspace=True, axis_forward=forward,
                              axis_up=up, path_mode='STRIP', add_leaf_bones=False)
     return os.path.getsize(path)
