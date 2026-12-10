@@ -70,6 +70,27 @@ No generator was switched on (Tripo, Meshy, Hunyuan3D and Hyper3D all off), so t
 
 `rig_checks.py` reproduced the hand measurements in background mode on a copy of the file: joints outside 0 (and both table wrists outside), pole −90° chosen, foot slide 0.0 / 0.03 mm, seam 0.0 mm, lowest −0.1 mm; with foot rotation inherited again: 30.35 / 44.09 mm and −15.0 mm.
 
+## Engine target (from a published walkthrough, read 10/12/2026; not verified here)
+
+Source: a published walkthrough of Claude driving Unreal Engine 5.8 through MCP, which turns a Tripo character into the player character of a small game. **Nothing in this section has been run in this project**: no generator was switched on and no engine was installed on the test machine. Treat it as a checklist to try, and record the result.
+
+The walkthrough textures **and rigs** the character in the generator, then imports it into Unreal; it does not clean or rig in Blender. That is a different route from steps 3–7 of this skill, which rebuild the mesh and the rig. Choosing it is a route change under the Stop rules: tell the user, state the extra credits for texturing and rigging, and get a yes.
+
+In the generator (items 2 and 3 also apply on this skill's route; items 4–6 only on the walkthrough's route):
+1. Generate from front, side and back views of the same character (step 1 above).
+2. Unwrap the UVs (Smart UV) **before** generating textures: saving a new UV layout can remove the existing textures.
+3. Generate the textures with baked lighting removed ("Remove Lighting"), so baked highlights do not fight the engine's lighting.
+4. For Unreal, rig as a humanoid with the UE5 Mannequin skeleton preset. The walkthrough calls this the choice that saves retargeting later.
+5. Preview at least one animation with real movement. Look for collapsed shoulders, knees bending backwards and clothes passing through the body.
+6. Export FBX with the skeleton included and the animations in place.
+
+In Unreal (either route):
+1. Import the FBX into its own folder. It must come in as a Skeletal Mesh.
+2. For later animation files, pick the existing skeleton and import animations only.
+3. Open the mesh and each animation. Check scale, facing, materials and joints before the character goes into a level.
+4. Play it: the character idles, walks, runs, jumps and turns without sliding or snapping to a T-pose, and the feet do not slide during walk and run.
+5. *This project's addition, not from the walkthrough:* check the first and last frame of each animation, because the one-frame shift in "FBX animation" above was seen in Blender's importer.
+
 ## Not done by the script
 
 - Deciding which way the model faces: read it from an image, then pass `turn_deg`.

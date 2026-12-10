@@ -2,6 +2,12 @@
 
 All notable changes to this plugin are recorded here. The format follows Keep a Changelog, and versions follow Semantic Versioning.
 
+## [1.4.0] - 2026-12-10
+
+### Added
+
+- `blender-sculpt-triage` 2.4.0: an "Engine target" checklist for the generator route. In the generator: UVs before textures and baked lighting removed. A second route for Unreal, where the generator also rigs the character on the UE5 Mannequin skeleton and Blender is skipped, needs the user's yes. In Unreal: import as a Skeletal Mesh, later animations onto the existing skeleton, check scale, facing, materials, joints, sliding feet and the first and last frame. Taken from a published walkthrough and marked as not yet verified.
+
 ## [1.3.0] - 2026-12-10
 
 ### Added
@@ -29,6 +35,7 @@ All notable changes to this plugin are recorded here. The format follows Keep a 
 - `blender-sculpt-triage` 2.0.0: state an agent's real limits with organic sculpting, recommend a route, run a measured trial with real brush strokes.
 - `superhive-asset-listing` 2.0.0: prepare a Superhive listing kit with 2:1 showcase and wireframe images, an English product page, license and price options.
 
+[1.4.0]: https://github.com/chuong1224/nova-blender-stack/releases/tag/v1.4.0
 [1.3.0]: https://github.com/chuong1224/nova-blender-stack/releases/tag/v1.3.0
 [1.2.0]: https://github.com/chuong1224/nova-blender-stack/releases/tag/v1.2.0
 [1.1.0]: https://github.com/chuong1224/nova-blender-stack/releases/tag/v1.1.0
