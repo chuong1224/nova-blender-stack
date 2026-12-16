@@ -2,6 +2,10 @@
 
 Three skills that let Claude build game-ready 3D assets in Blender. Claude works in your own Blender through an MCP server: it builds the model, checks the mesh, bakes the textures, exports FBX for a game engine and prepares the images and text for a marketplace listing.
 
+## Review the whole asset
+
+Inspect the silhouette, proportions and fit of the large parts in context and from multiple views before refining small features. Check key poses for moving assets. The sculpt skill provides a static mesh bounding box tool for general use and a separate local depth check for its calibrated heads. Neither replaces visual review.
+
 | Skill | Use it when |
 |---|---|
 | `blender-game-prop` | You want a hard-surface item such as a weapon, a scabbard, rigid armor or a metal accessory: a brief file with target sizes, blockout, details, mesh checks including gaps between parts, a baked PBR texture set (ORM and DirectX normal, optionally baked in a background Blender), FBX export. |
@@ -36,7 +40,7 @@ Then open Blender, connect the MCP add-on, and ask for example "make a game-read
 
 ## Where it comes from
 
-The skills come from one real project. A sword and scabbard set reached 2,976 triangles, 0 mesh errors, a shared 4K texture set and 2 FBX files without warnings. Three attempts at sculpting a stylized character head did not reach the level of an artist-made reference, and `blender-sculpt-triage` keeps that evidence so Claude does not overpromise.
+The skills come from one real project. A sword and scabbard set reached 2,976 triangles, 0 mesh errors, a shared 4K texture set and 2 FBX files without warnings. Seventeen studies of a stylized character head have yet to establish a match to an artist-made reference, and `blender-sculpt-triage` keeps that evidence so Claude does not overpromise. The fourth trial includes a reproducible head blockout, eye exposure checks and five lip sections. The fifth adds a calibration check for actual spherical eyes and a way to locate the largest sampled lip depth change. The bundled head preset produces a bare head; `head_trial.register_profile` lets you add a head design of your own from a module kept outside the plugin. The portrait checklist covers separate styling and provenance. The sixth adds read-only comparisons of two saved revisions, including chin height, lips, eye probes and selected render controls. The seventh checks three nose levels, signed lip depth and three eyelid spans per eye on calibrated heads. The eighth compares spherical estimates with actual globe meshes and tracks selected skin and eye material inputs. The ninth separates pigment and material trials, checks geometry and measures matched PNG patches. Studies ten through twelve separate expression from neutral proportions. Studies thirteen through seventeen add a central profile and a sweep for split eyelid openings on the real globes. Brush strokes need an interactive Blender 3D View.
 
 ## License
 

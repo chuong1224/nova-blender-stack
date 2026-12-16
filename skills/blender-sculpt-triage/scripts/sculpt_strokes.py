@@ -33,6 +33,8 @@ BRUSH_LIBRARY = "brushes/essentials_brushes-mesh_sculpt.blend/Brush/"
 
 
 def _ctx():
+    if bpy.app.background:
+        raise RuntimeError("Sculpt brushes require an interactive Blender 3D View. Save and reopen in a separate window.")
     w = bpy.context.window_manager.windows[0]
     area = next(a for a in w.screen.areas if a.type == 'VIEW_3D')
     region = next(r for r in area.regions if r.type == 'WINDOW')

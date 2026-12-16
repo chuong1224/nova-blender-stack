@@ -2,6 +2,80 @@
 
 All notable changes to this plugin are recorded here. The format follows Keep a Changelog, and versions follow Semantic Versioning.
 
+## [2.0.0] - 2026-12-16
+
+### Changed
+
+- `blender-sculpt-triage` 3.0.0: `head_trial.py` ships one built-in head preset, Lin. A new `register_profile(name, eyes, field, finish)` adds a head of your own from a module you keep outside the plugin, and `profiles()` lists what is available. The paired review helpers accept any registered profile. Lin builds exactly as before (same vertices, byte for byte).
+
+### Removed
+
+- The second head preset of the internal builds is no longer bundled. Calling `build()` with its name now raises an error until a module registers it.
+
+### Note
+
+- Versions 1.6.0 to 1.13.1 were internal builds and were not released on GitHub. Their changes, listed below, reach the public plugin for the first time in 2.0.0.
+
+## [1.13.1] - 2026-12-16
+
+### Fixed
+
+- blender-sculpt-triage 2.13.1: `head_trial.py` and `paired_review.py` now set stdout and stderr to UTF-8 on their own, like the other scripts. Before, they relied on importing `sdf_vdb.py` and could fail on a non-UTF-8 Windows console. No function or measurement changed.
+
+## [1.13.0] - 2026-12-16
+
+### Added
+
+- Central profile samples and a dense eyelid sweep for calibrated heads in blender-sculpt-triage 2.13.0. A matched review guide covers changes in projection, split openings away from the centre, and separate checks for colour and form.
+
+## [1.12.0] - 2026-12-15
+
+### Added
+
+- Whole-form review before detail work. blender-sculpt-triage 2.12.0 measures world bounds of static mesh parts and mirrored depth samples on calibrated heads. Studies 10–12 explain how expression, shadows and styling can obscure shape problems.
+
+## [1.11.0] - 2026-12-15
+
+### Added
+
+- blender-sculpt-triage 2.11.0 compares static head and eye geometry, selected skin attributes and matched PNG regions. The ninth study explains how to isolate pigment changes and spot excessive correction in shadow.
+
+## [1.10.0] - 2026-12-15
+
+### Added
+
+- blender-sculpt-triage 2.10.0 samples the real eye meshes alongside calibrated sphere estimates and compares selected Cycles inputs on the eighth study layout. The eighth study explains how to review gaze and skin with paired clay and shaded renders.
+
+## [1.9.0] - 2026-12-15
+
+### Added
+
+- blender-sculpt-triage 2.9.0 compares nose sections, signed lip changes and lid openings across calibrated revisions. The seventh study documents why fixed probes can reverse direction and why clear eyelids do not guarantee natural gaze.
+
+## [1.8.0] - 2026-12-15
+
+### Added
+
+- `blender-sculpt-triage` 2.8.0 adds read-only checkpoints for two revisions on the same reference mesh. Compare chin height, lip depths and eye failures. Check selected camera, lighting and colour controls before judging the sculpt.
+- A sixth study documents the neck measurement trap and separates neutral, matched and relit pictures. The final portraits are not bundled.
+
+## [1.7.0] - 2026-12-14
+
+### Added
+
+- `blender-sculpt-triage` 2.7.0 keeps the original Lin head as the default and adds a second internal head preset (not bundled since 2.0.0). Tagged objects use their own lid opening and globe depth. For older untagged objects pass the profile explicitly.
+- Validate actual spherical eye meshes, locate the largest lip depth change across 80 samples and review the neutral shape independently of hair, skin and jewellery. The fifth study still missed surface and material quality.
+
+## [1.6.0] - 2026-12-14
+
+### Added
+
+- `blender-sculpt-triage` 2.6.0 includes an original continuous head preset for an empty scene, a protected base copy, eye coverage probes on both sides and five lip sections. The fourth trial scored 4/6 and still missed surface and material quality.
+
+### Fixed
+
+- Reject background brush calls before entering Sculpt mode. A Blender 5.3 background session crashed during brush preparation.
+
 ## [1.5.0] - 2026-12-10
 
 ### Fixed
@@ -46,6 +120,7 @@ All notable changes to this plugin are recorded here. The format follows Keep a 
 - `blender-sculpt-triage` 2.0.0: state an agent's real limits with organic sculpting, recommend a route, run a measured trial with real brush strokes.
 - `superhive-asset-listing` 2.0.0: prepare a Superhive listing kit with 2:1 showcase and wireframe images, an English product page, license and price options.
 
+[2.0.0]: https://github.com/chuong1224/nova-blender-stack/releases/tag/v2.0.0
 [1.5.0]: https://github.com/chuong1224/nova-blender-stack/releases/tag/v1.5.0
 [1.4.0]: https://github.com/chuong1224/nova-blender-stack/releases/tag/v1.4.0
 [1.3.0]: https://github.com/chuong1224/nova-blender-stack/releases/tag/v1.3.0

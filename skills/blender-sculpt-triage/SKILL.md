@@ -5,7 +5,7 @@ description: "Use when the user wants the agent to sculpt or build a face, head,
 
 # blender-sculpt-triage
 
-> **Version 2.4.0** · Pattern: Domain-Specific Intelligence · Type: Runbooks · Plugin: Nova Blender Stack
+> **Version 3.0.0** · Pattern: Domain-Specific Intelligence · Type: Runbooks · Plugin: Nova Blender Stack
 
 ## Purpose
 
@@ -15,7 +15,7 @@ Handle a request for "the agent sculpts an organic form" (face, head, human body
 2. Recommend the right route.
 3. If the user still wants a trial, run a bounded trial, with measurements and a score table.
 
-This skill comes from a real project: through MCP the agent tried to sculpt a stylized female character head in **3 attempts, about 10 builds**, and none reached the level of an artist-made reference image. The evidence is in `references/evidence-three-attempts.md`.
+In the first phase of a real project, through MCP the agent tried to sculpt a stylized female character head in **3 attempts, about 10 builds**, and none reached the level of an artist-made reference image. The evidence is in `references/evidence-three-attempts.md`. A fourth head trial improved the mouth and eyelids but still failed the surface and material criteria (4/6). See `references/head-trial.md`. The fifth trial changed the lid and cheek geometry and added separate styling. It also scored 4/6. Use `references/portrait-review.md` to distinguish better presentation from better sculpting. The sixth trial paired two revisions of the same head. It still scored 4/6. The comparison procedure is in `references/paired-review.md`. The seventh trial measured the nose, lip projection and both lid openings (4/6, still below threshold).
 
 ## Core conclusion (tell the user before working)
 
@@ -47,6 +47,14 @@ Then recommend:
 
 Respect the user's decision. If there is a trial, follow the **trial workflow** below exactly. For a generated mesh, follow the **generator route**.
 
+## Whole-form review on every route
+
+Before detail work, read references/form-review.md. Review the full silhouette, proportions and primary volumes at intended viewing size. For a character, inspect the neutral head and body in plain material before styling or expression. Correct major shape issues first. Keep a neutral revision separate from expression studies.
+
+### Profile and eye review
+
+For a calibrated head revision, read references/profile-eyes.md. Compare midline_depth at matched heights and check the actual outline in profile. Keep the outside probes and run lid_columns after modifying a lid. Inspect lash attachment, the wet rim and the gaze from both sides. Pair a full view with matched close-ups and label the endpoints.
+
 ## Stop rules (every route)
 
 1. **Never change the route or method silently.** When the chosen route or one of its steps fails or cannot be done (the generator is off or out of credits, the mesh cannot be cleaned, a brush stroke does not move the surface), stop and tell the user: what failed, what you would do instead, and what that changes (cost, look, time). Continue only after the user agrees. Never switch to another route (for example from a generated mesh to a blockout) and report the result as if the plan had been followed.
@@ -73,10 +81,18 @@ Before spending a credit, tell the user the cost and get a yes. Steps 3–7 were
 1. **A separate file, outside any git repository.** Create the base object and keep it unchanged; sculpt on a copy `<Name>_Sculpt`.
 2. **Analyse the reference image first** (if there is one). Measure proportions in units of **pupil distance**: nose wing width, mouth width, pupil → base of nose, pupil → mouth line, thickness of both lips, eye width, pupil → chin. How to measure: `references/reference-proportions.md`.
 3. **Blockout with distance functions** (`scripts/sdf_vdb.py`): combine ellipsoid/sphere/capsule shapes with smooth union and smooth subtraction, compute on a 0.7–1 mm grid, write OpenVDB, extract the surface with the Volume to Mesh modifier. Use a **new** VDB file name for every build (gotcha 2).
+   For a stylized human head, read `references/head-trial.md` first. Prefer a continuous face field over separate lip solids. Read `references/portrait-review.md` before choosing a profile. The optional `head_trial.build()` (Lin, built in) performs steps 3 and 4 together in a new empty scene. A private head of your own can be added with `head_trial.register_profile(name, eyes, field, finish)` and built with `head_trial.build(name)`; keep that module outside the plugin. Keep the returned base hidden and work on the copy.
 4. **Convert to a clean mesh** with voxel remesh (for example 0.6 mm for a head, about 600,000 quads).
-5. **Sculpt with real brushes** (`scripts/sculpt_strokes.py`), from large to small: large-radius Smooth → lips, nose, eyes → small folds.
+   Review the large forms now. Use form_bounds for static mesh extents and face_balance for calibrated heads of a registered profile. Inspect the profile, front and both three-quarter views. Record what is still wrong before detailing.
+5. **Sculpt with real brushes** (interactive 3D View only, never background mode) (`scripts/sculpt_strokes.py`), from large to small: large-radius Smooth → lips, nose, eyes → small folds.
 6. **Before every strong stroke, snapshot the mesh** (`snapshot` / `restore`), and measure after (`section`). Correct with a **feedback loop that has a numeric target**, measured along **several lines** (middle and both sides), not only the midline.
+   On either supplied head, compare `head_trial.sample(copy)` before and after each stroke with `lip_delta`. For untagged older files pass the correct profile explicitly. Check actual spherical eyes with `check_eyes` when present. Inspect the full grid around both eyes and all five lip sections. Check a neutral render before adding lashes or pigment.
+   When comparing two revisions on the same hidden base, read `references/paired-review.md`. Capture `paired_review.checkpoint` with an explicit profile and both spherical eyes at each endpoint. Report chin rise, lip depth and failed probes separately. If no globes exist, use the original skin checks and state which comparisons are unavailable.
+   For open eyes and targeted nose, lip or lid work on two calibrated revisions, read `references/facial-sections.md` and use `feature_checkpoint` at both endpoints with `compare_features`. These include the paired checks. Inspect all three nose levels, report the direction of the peak lip change and inspect both eye spans plus lash and rim attachment.
+   For the eighth study with full skin and eye materials, use portrait_checkpoint and compare_portraits instead of the feature-only pair. Read references/skin-and-eyes.md before comparing real globe openings and selected shader inputs. Capture the original materials before clay.
+   For skin-only trials read references/skin-controls.md. Use skin_checkpoint and compare_skin on the same open-eye material layout before interpreting matched render patches with patch_rgb.
 7. **Temporary materials and a camera matching the reference**, render, put side by side with the reference.
+   For revisions, review neutral shape and matched portraits before changing the lighting. Check `paired_review.changed_controls` on the two setups and disclose any differences. Keep a relit presentation separate.
 8. **Score with the six-item table** (below). Report the real result, including "fail". At most 3 comparison rounds.
 
 ### Six-item score table
@@ -112,6 +128,32 @@ Real result of the original project: 3 Close (camera, lighting, colour), 3 Miss 
 14. **The usual FBX scale options give a wrong skeleton in Unreal**: through the Unreal MCP import tool, `FBX_SCALE_UNITS` made the whole character 100 times too small and `FBX_SCALE_NONE` gave a right-sized mesh on a skeleton 100 times too small; the default editor importer left a scale of 100 on the root bone. The import log warned about none of it. `engine_export.export_character_fbx` converts the data to centimetres and came in right through both importers.
 15. **An armature object not named `Armature` becomes an extra root bone** in Unreal (`Character_Rig` above `root`). Rename it to `Armature` before export.
 
+16. **A correct center section can hide exposed sclera under the outer lid.** Check both sides of the opening. A smooth lower bound on skin depth must fade outside the orbit. A hard cutoff left vertical ridges on the forehead and cheeks.
+17. **Cap the neck and smooth profile samples before blending.** The uncapped neck emerged through the crown. Piecewise linear jaw sections left horizontal bands.
+18. **Background brush execution crashed Blender 5.3 in a trial.** Keep build and measurement separate from strokes. Save first, use a dedicated interactive window, and follow the stop rules if unavailable.
+
+19. **Eye positions and lid openings belong together.** Reusing one profile's lid mask on a head whose eyes sit deeper invalidates the test. A clean ideal sphere grid is not evidence that the scene eyes fit.
+20. **Styling can hide shape errors.** Check the bare profile, then the same camera with skin, eyes, hair and accessories. A brighter eye reflection cannot fix a stiff gaze. Preserve a clean original and keep the quality reference out of the asset.
+21. **A ray sample and a moving vertex are different measurements.** Report units and locations separately. Check an upgraded preset against the saved base coordinates, including the ear relief.
+
+22. **A minimum height can accidentally measure the neck.** Restrict the chin region in the calibrated local frame and check the lowest point in profile. A change in minimum Z does not measure anatomical chin length.
+23. **Matching camera angles alone can mislead.** A fill reflection hid part of the iris. Record glossy visibility, light sizes and power, and world colour before comparing. The setup check does not inspect shader graphs or guarantee identical renders.
+
+24. **A fixed section is not a moving landmark.** Different nose levels showed opposite depth changes. Inspect the profile before treating a single value as movement of the entire wing.
+25. **A covered globe can still look stiff.** Check the opening at three offsets per eye. Keep lash roots and the wet rim aligned after reshaping. Inspect the expression visually.
+
+26. **Verify the sphere against the mesh.** Check each eye at three offsets and inspect gaze in both front and portrait views. The first eighth-study preview looked too far sideways.
+27. **A shader change is not proof of better skin.** Compare selected material inputs and use matched neutral and shaded renders. Separate geometry, pigment and material edits when diagnosing a cause.
+
+28. **Change one factor per draft.** Keep the original, pigment-only, material-only and combined renders together. Check geometry and camera before comparing the same patch.
+29. **Lower red minus green can mean grey skin.** Inspect the shadow in an oblique view. The ninth trial kept a warmer correction despite a higher patch value.
+
+30. **An expression can hide a proportion problem.** Compare the neutral baseline under balanced lights. A larger smile is not evidence of better anatomy.
+31. **Symmetry alone cannot validate a head.** Inspect one-sided samples and the actual outline. A flat chin and a pointed chin can both be perfectly symmetric.
+
+32. **A frontal improvement can hide excess projection.** Check the whole line from nose base through lips to chin before accepting a cheek or jaw edit. A change at fixed Z does not track an anatomical landmark.
+33. **Three measured spans can miss a corner defect.** Inspect the dense sweep and outside probes together. Validate the intended pigment region separately when a combined edit changes both shape and colour.
+
 ## Scripts
 
 ```python
@@ -121,6 +163,8 @@ import sdf_vdb as sv, sculpt_strokes as ss, generated_mesh as gm, rig_checks as 
 
 | Script | Main functions |
 |---|---|
+| `paired_review.py` | `checkpoint` and `compare` measure a pair of calibrated revisions, `setup` and `changed_controls` check selected camera, light and colour controls, `feature_checkpoint` and `compare_features` add nose sections, signed lip change and exposed eye spans. portrait_checkpoint and compare_portraits add globe mesh checks and skin and eye inputs. skin_checkpoint, compare_skin and patch_rgb support controlled skin trials. form_bounds and face_balance support whole-form review. midline_depth measures the fixed central profile and lid_columns scans exposed globe runs |
+| `head_trial.py` | `build()` creates a Lin base (or a registered private profile) and sculpt copy, `register_profile` adds a private preset, `sample(obj)` measures exposure and five lip sections, `check_eyes` validates globe calibration and `lip_delta` locates the largest sampled depth change |
 | `sdf_vdb.py` | shapes `ellipsoid`, `sphere`, `capsule`; operations `smooth_union`, `smooth_subtract`, `tilt`; `build_mesh(sdf_fn, bounds, step, name)` → `(object, vertex count, seconds)` |
 | `generated_mesh.py` | `inspect`, `clean` (on a copy; `min_island_faces` deletes crumbs, `turn_deg`, `height_m`), `decimate_copy` (on a copy, modifiers applied) — generator route, step 3 |
 | `rig_checks.py` | `joints_inside`, `pick_pole_angle`, `foot_slide`, `loop_seam`, `lowest_point` — generator route, steps 5–7 |
