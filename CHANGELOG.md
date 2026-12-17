@@ -2,6 +2,12 @@
 
 All notable changes to this plugin are recorded here. The format follows Keep a Changelog, and versions follow Semantic Versioning.
 
+## [2.2.0] - 2026-12-17
+
+### Added
+
+- `blender-sculpt-triage` 3.2.0 measures horizontal sections and paired relief. Preview a smooth band or solve pinned displacements on the visible connected skin. Inspect orientation, fixed landmarks and new triangle contacts before committing an edit. The guide covers matched expression checks and limits.
+
 ## [2.1.0] - 2026-12-16
 
 ### Added
@@ -126,6 +132,8 @@ All notable changes to this plugin are recorded here. The format follows Keep a 
 - `blender-sculpt-triage` 2.0.0: state an agent's real limits with organic sculpting, recommend a route, run a measured trial with real brush strokes.
 - `superhive-asset-listing` 2.0.0: prepare a Superhive listing kit with 2:1 showcase and wireframe images, an English product page, license and price options.
 
+[2.2.0]: https://github.com/chuong1224/nova-blender-stack/releases/tag/v2.2.0
+[2.1.0]: https://github.com/chuong1224/nova-blender-stack/releases/tag/v2.1.0
 [2.0.0]: https://github.com/chuong1224/nova-blender-stack/releases/tag/v2.0.0
 [1.5.0]: https://github.com/chuong1224/nova-blender-stack/releases/tag/v1.5.0
 [1.4.0]: https://github.com/chuong1224/nova-blender-stack/releases/tag/v1.4.0

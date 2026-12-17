@@ -5,7 +5,7 @@ description: "Use when the user wants the agent to sculpt or build a face, head,
 
 # blender-sculpt-triage
 
-> **Version 3.1.0** · Pattern: Domain-Specific Intelligence · Type: Runbooks · Plugin: Nova Blender Stack
+> **Version 3.2.0** · Pattern: Domain-Specific Intelligence · Type: Runbooks · Plugin: Nova Blender Stack
 
 ## Purpose
 
@@ -58,6 +58,10 @@ Before revising an adult face, read references/facial-evidence.md. Mark the actu
 ### Profile and eye review
 
 For a calibrated head revision, read references/profile-eyes.md. Compare midline_depth at matched heights and check the actual outline in profile. Keep the outside probes and run lid_columns after modifying a lid. Inspect lash attachment, the wet rim and the gaze from both sides. Pair a full view with matched close-ups and label the endpoints.
+
+### Reversible local shape studies
+
+Before moving a local patch, read references/face-patches.md. Use scripts/face_patch.py to record both sides, preview a connected selection with pins or a smooth band, and inspect new contacts and oriented area. Compare matched expressions on separate copies if a rig exists. Keep measurements read-only unless a trial was requested.
 
 ## Stop rules (every route)
 
@@ -160,6 +164,8 @@ Real result of the original project: 3 Close (camera, lighting, colour), 3 Miss 
 
 34. **A moving reference line can mislead.** Recheck lip distances against fixed endpoints and compare the actual tissue before changing the mouth.
 
+35. **Pins constrain individual points.** Check surrounding tissue for reverse movement, and keep the back of a thin surface out of the selection.
+
 ## Scripts
 
 ```python
@@ -169,6 +175,7 @@ import sdf_vdb as sv, sculpt_strokes as ss, generated_mesh as gm, rig_checks as 
 
 | Script | Main functions |
 |---|---|
+| `face_patch.py` | `geometry`, `sections`, `front_patch`, `handles`, `band`, `inspect` for reversible local trials |
 | `paired_review.py` | `checkpoint` and `compare` measure a pair of calibrated revisions, `setup` and `changed_controls` check selected camera, light and colour controls, `feature_checkpoint` and `compare_features` add nose sections, signed lip change and exposed eye spans. portrait_checkpoint and compare_portraits add globe mesh checks and skin and eye inputs. skin_checkpoint, compare_skin and patch_rgb support controlled skin trials. form_bounds and face_balance support whole-form review. midline_depth measures the fixed central profile and lid_columns scans exposed globe runs |
 | `head_trial.py` | `build()` creates a Lin base (or a registered private profile) and sculpt copy, `register_profile` adds a private preset, `sample(obj)` measures exposure and five lip sections, `check_eyes` validates globe calibration and `lip_delta` locates the largest sampled depth change |
 | `sdf_vdb.py` | shapes `ellipsoid`, `sphere`, `capsule`; operations `smooth_union`, `smooth_subtract`, `tilt`; `build_mesh(sdf_fn, bounds, step, name)` → `(object, vertex count, seconds)` |

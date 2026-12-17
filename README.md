@@ -9,7 +9,7 @@ Inspect the silhouette, proportions and fit of the large parts in context and fr
 | Skill | Use it when |
 |---|---|
 | `blender-game-prop` | You want a hard-surface item such as a weapon, a scabbard, rigid armor or a metal accessory: a brief file with target sizes, blockout, details, mesh checks including gaps between parts, a baked PBR texture set (ORM and DirectX normal, optionally baked in a background Blender), FBX export. |
-| `blender-sculpt-triage` | You want Claude to sculpt a face, a head, a body or a creature. The skill first says honestly what an agent can and cannot reach, recommends a route (including cleaning a mesh from a 3D generator, rigging it with Mixamo bone names and checking the rig by numbers), and runs a measured trial if you still want one. |
+| `blender-sculpt-triage` | You want Claude to sculpt a face, a head, a body or a creature. The skill first says honestly what an agent can and cannot reach, recommends a route (including cleaning a mesh from a 3D generator, rigging it with Mixamo bone names and checking the rig by numbers), and runs a measured trial if you still want one. For local edits, compare both sides in cross section, preview pinned or band motion on connected skin and inspect the surface before saving a copy. |
 | `superhive-asset-listing` | You want to sell a finished asset on Superhive (formerly Blender Market): rules check, 2:1 showcase and wireframe images, English product page, license and price options. It never logs in or publishes for you. |
 
 ## Requirements
