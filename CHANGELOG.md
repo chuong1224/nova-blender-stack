@@ -2,6 +2,12 @@
 
 All notable changes to this plugin are recorded here. The format follows Keep a Changelog, and versions follow Semantic Versioning.
 
+## [2.1.0] - 2026-12-16
+
+### Added
+
+- `blender-sculpt-triage` 3.1.0 includes an evidence guide for adult facial profiles. It separates midline sections from visible contours, tests uncertain landmarks and compares lip positions against fixed and moving reference lines. Scripts and bundled presets are unchanged.
+
 ## [2.0.0] - 2026-12-16
 
 ### Changed

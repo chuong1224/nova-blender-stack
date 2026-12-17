@@ -5,7 +5,7 @@ description: "Use when the user wants the agent to sculpt or build a face, head,
 
 # blender-sculpt-triage
 
-> **Version 3.0.0** · Pattern: Domain-Specific Intelligence · Type: Runbooks · Plugin: Nova Blender Stack
+> **Version 3.1.0** · Pattern: Domain-Specific Intelligence · Type: Runbooks · Plugin: Nova Blender Stack
 
 ## Purpose
 
@@ -50,6 +50,10 @@ Respect the user's decision. If there is a trial, follow the **trial workflow** 
 ## Whole-form review on every route
 
 Before detail work, read references/form-review.md. Review the full silhouette, proportions and primary volumes at intended viewing size. For a character, inspect the neutral head and body in plain material before styling or expression. Correct major shape issues first. Keep a neutral revision separate from expression studies.
+
+### Evidence for facial proportions
+
+Before revising an adult face, read references/facial-evidence.md. Mark the actual profile, check anatomical support, compare compatible sources and test sensitivity before proposing an edit. Retain neutral gaze and expression until overall proportions are approved. For measurement-only requests leave the scene unchanged.
 
 ### Profile and eye review
 
@@ -153,6 +157,8 @@ Real result of the original project: 3 Close (camera, lighting, colour), 3 Miss 
 
 32. **A frontal improvement can hide excess projection.** Check the whole line from nose base through lips to chin before accepting a cheek or jaw edit. A change at fixed Z does not track an anatomical landmark.
 33. **Three measured spans can miss a corner defect.** Inspect the dense sweep and outside probes together. Validate the intended pigment region separately when a combined edit changes both shape and colour.
+
+34. **A moving reference line can mislead.** Recheck lip distances against fixed endpoints and compare the actual tissue before changing the mouth.
 
 ## Scripts
 
