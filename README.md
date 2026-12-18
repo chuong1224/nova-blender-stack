@@ -12,6 +12,8 @@ Inspect the silhouette, proportions and fit of the large parts in context and fr
 | `blender-sculpt-triage` | You want Claude to sculpt a face, a head, a body or a creature. The skill first says honestly what an agent can and cannot reach, recommends a route (including cleaning a mesh from a 3D generator, rigging it with Mixamo bone names and checking the rig by numbers), and runs a measured trial if you still want one. For local edits, compare both sides in cross section, preview pinned or band motion on connected skin and inspect the surface before saving a copy. |
 | `superhive-asset-listing` | You want to sell a finished asset on Superhive (formerly Blender Market): rules check, 2:1 showcase and wireframe images, English product page, license and price options. It never logs in or publishes for you. |
 
+For two head meshes with different topology, see [Surface review](skills/blender-sculpt-triage/references/surface-review.md). It shows how to align landmarks, map visible depth and check coverage from several angles. You supply the meshes and anchors locally.
+
 ## Requirements
 
 - Blender running on your computer. The skills were tested on Blender 5.3.
