@@ -30,7 +30,32 @@ In Claude Code:
 /plugin install nova-blender-stack@nova-blender-stack
 ```
 
-Then open Blender, connect the MCP add-on, and ask for example "make a game-ready sword and scabbard in Blender".
+Then open Blender and connect the MCP add-on.
+
+## Examples
+
+Give sizes in numbers when you have them. Claude asks for the ones it needs.
+
+1. "Make a game-ready sword and scabbard in Blender for Unreal. Whole sword 0.93 m, blade 0.70 m, 3,000 triangles in total, one shared 4K texture set."
+   Claude writes the sizes and budgets to a brief file, builds each part, checks the mesh and the gaps between parts against the brief, bakes the textures and exports FBX.
+2. "Can you sculpt my character's face through Blender MCP?"
+   Claude first says what it can and cannot reach, then offers the routes: sculpting by hand, an open base body, a measured blockout or a generated mesh cleaned for rigging. It sculpts a trial only if you still want one.
+3. "Prepare the Superhive product page for this sword set."
+   Claude reads the marketplace rules again, checks the `.blend`, renders 2:1 showcase and wireframe images and drafts the page text. You log in, upload and publish.
+
+## Troubleshooting
+
+| What you see | What to do |
+|---|---|
+| `Could not connect to Blender` | Open Blender, press N in the 3D View, open the MCP for Blender tab and press Connect. |
+| Claude reports that Blender did not answer in time | A long bake or render is often still running inside Blender. Wait for it, then ask Claude to check the files on disk before it runs the step again. For 4K textures, ask for the background bake. |
+| `Sculpt brushes require an interactive Blender 3D View` | Open the saved file in a normal Blender window with a 3D View, then ask Claude to continue. Brush strokes do not run in background mode. |
+| Rendering or baking is slow | Choose your graphics card in Blender under Edit > Preferences > System > Cycles Render Devices. Claude does not change your preferences. |
+| The image check for a listing fails to start | Install Pillow in a Python outside Blender. |
+
+## Support
+
+Ask questions and report problems in [GitHub Issues](https://github.com/chuong1224/nova-blender-stack/issues). Include your Blender version, the MCP server you use and the request you typed. For a security problem, open an issue that says only that you found one, without the details, and ask for a private contact.
 
 ## What the plugin runs, sends and fetches
 

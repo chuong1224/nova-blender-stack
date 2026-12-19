@@ -2,6 +2,13 @@
 
 All notable changes to this plugin are recorded here. The format follows Keep a Changelog, and versions follow Semantic Versioning.
 
+## [2.4.0] - 2026-12-19
+
+### Added
+
+- Plugin icon at `assets/icon.png`.
+- README: three example requests with what Claude does for each, a troubleshooting table, and where to get support or report a security problem. The skills are unchanged.
+
 ## [2.3.1] - 2026-12-19
 
 ### Fixed
@@ -144,6 +151,7 @@ All notable changes to this plugin are recorded here. The format follows Keep a 
 - `blender-sculpt-triage` 2.0.0: state an agent's real limits with organic sculpting, recommend a route, run a measured trial with real brush strokes.
 - `superhive-asset-listing` 2.0.0: prepare a Superhive listing kit with 2:1 showcase and wireframe images, an English product page, license and price options.
 
+[2.4.0]: https://github.com/chuong1224/nova-blender-stack/releases/tag/v2.4.0
 [2.3.1]: https://github.com/chuong1224/nova-blender-stack/releases/tag/v2.3.1
 [2.3.0]: https://github.com/chuong1224/nova-blender-stack/releases/tag/v2.3.0
 [2.2.0]: https://github.com/chuong1224/nova-blender-stack/releases/tag/v2.2.0
