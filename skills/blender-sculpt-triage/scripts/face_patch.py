@@ -1,4 +1,10 @@
 """Local face sections and reversible proposals. Coordinates are (right, down, forward) mm."""
+import sys
+
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure"):
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+
 import numpy as np
 
 
