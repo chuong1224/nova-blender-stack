@@ -5,7 +5,7 @@ description: "Use when the user wants to build a game-ready hard-surface prop in
 
 # blender-game-prop
 
-> **Version 2.2.0** · Pattern: Sequential Workflow · Type: Code Scaffolding & Templates · Plugin: Nova Blender Stack
+> **Version 2.3.1** · Pattern: Sequential Workflow · Type: Code Scaffolding & Templates · Plugin: Nova Blender Stack
 
 ## Purpose
 
