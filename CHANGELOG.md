@@ -2,6 +2,19 @@
 
 All notable changes to this plugin are recorded here. The format follows Keep a Changelog, and versions follow Semantic Versioning.
 
+## [2.5.0] - 2026-12-23
+
+### Added
+
+- `blender-sculpt-triage` 3.4.0: three guides and three scripts from the later head studies.
+  - Matching one chosen reference: put the design and the render on one millimetre grid, find the real cause when the mouth seems to stick out in profile, and use a new blind reviewer each round.
+  - Making a head look soft, not bony: `soft_tissue.py` relaxes plane edges, fills hollows without pulling skin inward, and measures jaw and chin width before and after. It needs numpy only.
+  - Showing a full turn: `turntable.py` renders the stills and restores your scene; `turntable_video.py` makes the images in between and joins them into a looping MP4 (Python with numpy and opencv-python, plus ffmpeg). It never replaces an existing video unless you ask.
+
+### Changed
+
+- `blender-sculpt-triage` now reports what the later studies reached and what is still missing, so Claude does not overpromise.
+
 ## [2.4.1] - 2026-12-21
 
 ### Fixed
@@ -157,6 +170,7 @@ All notable changes to this plugin are recorded here. The format follows Keep a 
 - `blender-sculpt-triage` 2.0.0: state an agent's real limits with organic sculpting, recommend a route, run a measured trial with real brush strokes.
 - `superhive-asset-listing` 2.0.0: prepare a Superhive listing kit with 2:1 showcase and wireframe images, an English product page, license and price options.
 
+[2.5.0]: https://github.com/chuong1224/nova-blender-stack/releases/tag/v2.5.0
 [2.4.1]: https://github.com/chuong1224/nova-blender-stack/releases/tag/v2.4.1
 [2.4.0]: https://github.com/chuong1224/nova-blender-stack/releases/tag/v2.4.0
 [2.3.1]: https://github.com/chuong1224/nova-blender-stack/releases/tag/v2.3.1
