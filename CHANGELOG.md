@@ -2,6 +2,19 @@
 
 All notable changes to this plugin are recorded here. The format follows Keep a Changelog, and versions follow Semantic Versioning.
 
+## [2.7.0] - 2026-12-25
+
+### Added
+
+- `blender-sculpt-triage` 3.6.0: a guide and a script for a head whose front view is fine but whose side views are not.
+  - A mouth that sticks out, a mouth that looks pointed in a three-quarter view, or a line on the cheek that makes the face look old: what to look for in clay, what to measure and the order of work, with depth changes only so the accepted front view stays.
+  - `skin_sheet.py` measures both lips against the line from nose tip to chin, finding them by shape instead of at fixed heights; reads how deep the valley beside the mouth is; and solves the skin between lips and cheek again as one smooth sheet (numpy and scipy, in a Python outside Blender).
+
+### Changed
+
+- `blender-sculpt-triage` now reports that the user approved the shape of the face, the eyes and the hair of the project's head, and what is still open.
+- The guide for matching one design now warns that a better overlap score can look worse.
+
 ## [2.6.0] - 2026-12-25
 
 ### Added
@@ -182,6 +195,7 @@ All notable changes to this plugin are recorded here. The format follows Keep a 
 - `blender-sculpt-triage` 2.0.0: state an agent's real limits with organic sculpting, recommend a route, run a measured trial with real brush strokes.
 - `superhive-asset-listing` 2.0.0: prepare a Superhive listing kit with 2:1 showcase and wireframe images, an English product page, license and price options.
 
+[2.7.0]: https://github.com/chuong1224/nova-blender-stack/releases/tag/v2.7.0
 [2.6.0]: https://github.com/chuong1224/nova-blender-stack/releases/tag/v2.6.0
 [2.5.0]: https://github.com/chuong1224/nova-blender-stack/releases/tag/v2.5.0
 [2.4.1]: https://github.com/chuong1224/nova-blender-stack/releases/tag/v2.4.1

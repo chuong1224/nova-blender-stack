@@ -17,6 +17,8 @@ Ask the user to pick **one** character. An average of several designs has no ide
 
 Do not trust a face landmark detector for the verdict. It pulls a stylized face toward an average face. In the project its ratios reported a near match while the grid showed clear differences, and the agent told the user something wrong.
 
+A better score is not a better look. In the project hair rebuilt to overlap the design more closely scored higher in every view, and the user rejected it because it looked like a box from the front. The earlier hair came back. When a number improves and the whole shape changes, show both versions.
+
 A drawing often sets the eye deeper than a real head. Keep the eyes fixed and take only part of the difference for the forehead and the bridge. Say how much you took.
 
 ## Read the mouth in profile
@@ -28,7 +30,7 @@ A drawing often sets the eye deeper than a real head. Keep the eyes fixed and ta
 3. **Lip section.** Each lip is a rounded form on a curved arch. A flat front or a ledge under the upper lip reads as a beak.
 4. **Chin.** Change it last, and only if the grid shows it is off.
 
-Moving points one by one does not remove a groove beside the mouth. Place both lips and the corners first. Then rebuild the whole skin patch between lips and cheek as one smooth surface, with the lips and the cheek held still. The project used a sparse linear solve for this. `soft_tissue.relax` with zero weight on lips and cheek is a simpler way; it was not compared with the solve.
+Moving points one by one does not remove a groove beside the mouth. Place both lips and the corners first. Then rebuild the whole skin patch between lips and cheek as one smooth surface, with the lips and the cheek held still. `skin_sheet.sheet` does this. Read [mouth-and-cheek.md](mouth-and-cheek.md) for the order of work, and for a lower lip that sticks out or a mouth that looks pointed in a three-quarter view.
 
 After every profile change, check the front and three-quarter views. Corners moved down for the profile can remove the smile.
 
