@@ -2,6 +2,18 @@
 
 All notable changes to this plugin are recorded here. The format follows Keep a Changelog, and versions follow Semantic Versioning.
 
+## [2.6.0] - 2026-12-25
+
+### Added
+
+- `blender-sculpt-triage` 3.5.0: two guides and two scripts from building a whole dressed character.
+  - Building a body against a design: judge sections, not only the outline; separate what the design proves from what it hides; build a stance such as standing on heels from its own sections. `mesh_sections.py` cuts a mesh, compares it with target points and writes line drawings (numpy only).
+  - Tight clothes: `tight_cloth.py` computes a tension surface that spans hollows instead of following the skin, measures the clearance between a garment and the skin, and cleans garment borders (numpy and scipy, in a Python outside Blender).
+
+### Changed
+
+- `blender-sculpt-triage` now also reports what the body reached and what is still missing, so Claude does not overpromise.
+
 ## [2.5.0] - 2026-12-23
 
 ### Added
@@ -170,6 +182,7 @@ All notable changes to this plugin are recorded here. The format follows Keep a 
 - `blender-sculpt-triage` 2.0.0: state an agent's real limits with organic sculpting, recommend a route, run a measured trial with real brush strokes.
 - `superhive-asset-listing` 2.0.0: prepare a Superhive listing kit with 2:1 showcase and wireframe images, an English product page, license and price options.
 
+[2.6.0]: https://github.com/chuong1224/nova-blender-stack/releases/tag/v2.6.0
 [2.5.0]: https://github.com/chuong1224/nova-blender-stack/releases/tag/v2.5.0
 [2.4.1]: https://github.com/chuong1224/nova-blender-stack/releases/tag/v2.4.1
 [2.4.0]: https://github.com/chuong1224/nova-blender-stack/releases/tag/v2.4.0

@@ -1,11 +1,11 @@
 ---
 name: blender-sculpt-triage
-description: "Use when the user wants the agent to sculpt, build or revise a face, head, human body, character or creature (organic forms) in Blender through MCP, to sculpt from a reference image, to make a head match a character design, to soften a bony face, or to show a head from every side. Trigger phrases: sculpt a character face, can the agent sculpt, brush strokes through MCP, clean a generated character mesh, spin the head around; also Vietnamese requests such as sculpt mat nhan vat, dung dau nguoi bang Blender MCP, xoay 360 xem dau nhan vat. Examples - can you sculpt my character's face through Blender MCP; build a proportioned head blockout for hand sculpting. It states the agent's real ability first, recommends a route (hand sculpting, an open base body, a measured blockout, or a cleaned generated mesh) and, for a trial, builds and measures the form. Do not use for a hard-surface item such as a weapon, armor or prop (use blender-game-prop), for sculpt shortcut questions, or for general anatomy questions."
+description: "Use when the user wants the agent to sculpt, build or revise a face, head, human body, character or creature (organic forms) in Blender through MCP, to sculpt from a reference image, to make a head or body match a design, to soften a bony face, to fit tight clothes on a body, or to show a head from every side. Trigger phrases: sculpt a character face, can the agent sculpt, clean a generated character mesh, the anatomy looks wrong, clothes look painted on; also Vietnamese requests such as sculpt mat nhan vat, dung than nhan vat, may do bo sat, xoay 360 xem dau nhan vat. Examples - can you sculpt my character's face through Blender MCP; build a head blockout for hand sculpting. It states the agent's real ability first, recommends a route (hand sculpting, an open base body, a measured blockout, or a cleaned generated mesh) and, for a trial, builds and measures the form. Do not use for a hard-surface item such as a weapon or prop (use blender-game-prop), for sculpt shortcut questions, or for general anatomy."
 ---
 
 # blender-sculpt-triage
 
-> **Version 3.4.0** · Pattern: Domain-Specific Intelligence · Type: Runbooks · Plugin: Nova Blender Stack
+> **Version 3.5.0** · Pattern: Domain-Specific Intelligence · Type: Runbooks · Plugin: Nova Blender Stack
 
 ## Purpose
 
@@ -17,7 +17,9 @@ Handle a request for "the agent sculpts an organic form" (face, head, human body
 
 In the first phase of a real project, through MCP the agent tried to sculpt a stylized female character head in **3 attempts, about 10 builds**, and none reached the level of an artist-made reference image. The evidence is in `references/evidence-three-attempts.md`. A fourth head trial improved the mouth and eyelids but still failed the surface and material criteria (4/6). See `references/head-trial.md`. The fifth trial changed the lid and cheek geometry and added separate styling. It also scored 4/6. Use `references/portrait-review.md` to distinguish better presentation from better sculpting. The sixth trial paired two revisions of the same head. It still scored 4/6. The comparison procedure is in `references/paired-review.md`. The seventh trial measured the nose, lip projection and both lid openings (4/6, still below threshold).
 
-Later studies in the same project stopped using brush strokes for the head. A script made for that one head solved the surface; that solver is not part of this skill. Each round compared it with one chosen design on a millimetre grid. This came closer, but it is not proof of artist level. The scores came from blind AI reviewers, not from people, and not from the six-item table: 7 out of 10 for softness and 6.5 out of 10 for likeness in profile on the last scored version. It took more than thirty revisions with the user judging along the way. The user has called it almost there and has not approved it. The mesh is for rendering only (no retopology, expressions or body). Do not promise this result or a number of rounds.
+Later studies in the same project stopped using brush strokes for the head. A script made for that one head solved the surface; that solver is not part of this skill. Each round compared it with one chosen design on a millimetre grid. This came closer, but it is not proof of artist level. The scores came from blind AI reviewers, not from people, and not from the six-item table: 7 out of 10 for softness and 6.5 out of 10 for likeness in profile on the last scored version. It took more than thirty revisions with the user judging along the way. The user has called it almost there and has not approved it. That head is for rendering only (no retopology or expressions). Do not promise this result or a number of rounds.
+
+A body came later. Its outline matched the design at the waist, hips and legs while the shoulders and the back under the jacket were wrong. One AI reviewer scored its anatomy 4 out of 10 on the bare form, and 6 after a rebuild, judged from sections, measurements and pictures in underwear; 7 is a sold indie base mesh. The user has not approved it.
 
 ## Core conclusion (tell the user before working)
 
@@ -38,7 +40,7 @@ Settle 4 things. Infer only what the user already said, and ask for the rest:
 - Whether the user sculpts by hand.
 - Who owns the reference image or design. If it is not the user's own, or they have no right to use it, it is a bar for quality only: never copy the face.
 
-For follow-up work on a head already in progress (softening, a full turn), do not repeat the gate. State the limits in one sentence and start.
+For follow-up work on a head or body already in progress (softening, corrected sections, clothes, a full turn), do not repeat the gate. State the limits in one sentence and start.
 
 Then recommend:
 
@@ -74,6 +76,8 @@ Before moving a local patch, read references/face-patches.md. Use scripts/face_p
 
 - The user has a design and says the head does not look like it: read references/one-reference.md. Ask who owns the design first; someone else's character or portrait stays a quality bar and is never copied. Follow one design, read both on one millimetre grid, check the mouth corners before pulling the lips back, and use a new blind reviewer each round. After every 3 rounds, show the user and ask whether to go on.
 - The user says the face looks bony, hard or old: read references/soft-tissue.md. Use scripts/soft_tissue.py on a duplicate to relax plane edges and fill hollows, and give back the jaw and chin width that relaxing removes.
+- The user wants a whole body, or says the body does not match the design or its anatomy is wrong: read references/body-from-design.md. Use scripts/mesh_sections.py to judge sections, not only the outline. Rebuild a stance such as standing on heels; do not bend it from another one.
+- The user wants tight clothes on the body, or says it looks wrong under the clothes: read references/tight-clothes.md. Use scripts/tight_cloth.py. Cloth spans hollows; the body stays as the design shows it.
 - The user wants to see it from all sides, or approval is near: read references/turntable.md. Render a rough turn first, fix what only the back shows, then use scripts/turntable.py and scripts/turntable_video.py.
 
 ## Stop rules (every route)
@@ -186,6 +190,14 @@ Real result of the original project: 3 Close (camera, lighting, colour), 3 Miss 
 40. **Read a material value where the fault is visible.** A term added inside a subtraction made the skin beside the nose shinier instead of duller.
 41. **Smoothing with a partial neighbour list prints the outline of the mask on the skin.** Include every neighbour of each moving vertex.
 42. **Sixty stills are too few for a smooth turn.** Render 120 and make the images in between.
+43. **A matching outline can hide wrong anatomy.** Shoulders half as thick as they should be went unnoticed through three revisions that were checked by outline. Cut sections at the shoulders, the bust and the back.
+44. **Underwear hides faults from a reviewer.** Say what the reviewer saw. A verdict on a covered area does not count for that area.
+45. **Skin moved outward is not cloth.** It follows every hollow. Use a tension surface.
+46. **Do not flatten the body to make cloth look tight.** That moved the fault from the garment into the anatomy.
+47. **A bent stance breaks at the joint.** Build feet on heels from their own sections, and a jacket for each stance.
+48. **Moving arms can move hips.** Mark the arm along its own line and count the trunk points that moved.
+49. **Smoothing a sleeve pulls it into the arm.** Lift it again and measure the clearance in every stance.
+50. **Do not change the user's design on your own judgement without saying so at once.** They may want it back.
 
 ## Scripts
 
@@ -198,6 +210,8 @@ import sdf_vdb as sv, sculpt_strokes as ss, generated_mesh as gm, rig_checks as 
 |---|---|
 | `surface_review.py` | `align`, `surface`, `sample`, `compare`, `colors` for registered multi-view depth maps |
 | `face_patch.py` | `geometry`, `sections`, `front_patch`, `handles`, `band`, `inspect` for reversible local trials |
+| `mesh_sections.py` | `cut`, `depth`, `compare`, `draw`: sections of a mesh as numbers against target points, or as line drawings in an SVG file (numpy only) |
+| `tight_cloth.py` | `taut`, `pull_out`, `clearance`, `lift`, `smooth_border`: stretched cloth around a trunk, distance to the skin, clean borders (numpy and scipy, outside Blender) |
 | `soft_tissue.py` | `read`, `write`, `fade`, `relax`, `fill_hollows`, `half_widths` for softening a dense head on a copy (numpy only) |
 | `turntable.py` | `render_turn` writes the stills of one full turn, lights and backdrop included, and restores the scene |
 | `turntable_video.py` | run outside Blender: `build` joins the stills into a smooth looping MP4 with made in-between images and reports its evenness |
@@ -218,6 +232,8 @@ Example distance function for a stylized female head (24–30 shapes, with propo
 - If the generator route runs: the original generated mesh untouched, the `_Clean` and `_LOD` copies, `inspect` numbers before and after, images from front, side and back, the `joints.json`, the `rig_checks` numbers (joints outside, pole angle, foot slide, loop seam, lowest point), the FBX and its re-import check, the Unreal check when Unreal is available, and which of steps 4–7 were done.
 - If the head follows a design: the reading table (design, previous, new) with its error, the blind scores of both versions, and whether the final version was scored.
 - If a head is softened: the untouched original, the copy, clay images before and after, and the jaw and chin widths before and after.
+- If a body is built: the section drawings, the comparison with the target points, which targets are estimates, and what every reviewer was shown.
+- If tight clothes are made: the widths next to the design at fixed heights, the smallest clearance per garment and stance, and every part that differs from the design on purpose.
 - If a turn is rendered: the folder of stills, the video with its report, and the sentence that it is a turn of finished pictures.
 - If a trial runs: a `.blend` file, 4 images (front, profile, 3/4, back), an image side by side with the reference, the six-item score table, a list of errors met (including the agent's own) and the remaining work.
 
@@ -230,6 +246,8 @@ Example distance function for a stylized female head (24–30 shapes, with propo
 4. "Generate a character with Tripo and clean it up in Blender for rigging." → activates, takes the generator route after stating the cost.
 5. "The proportions are fine now but her face looks bony. Make it softer." → activates, works on a duplicate and measures the jaw and chin width.
 6. "I want to look at the head from every side before I approve it." → activates, renders a rough turn first.
+7. "Her outline matches my design but the shoulders look wrong. Fix the body." → activates, cuts sections before editing.
+8. "The top looks painted on. It should be stretched tight." → activates, builds a tension surface and leaves the body alone.
 
 **Negative:**
 1. "Build a game-ready sword and bake the textures." → does not activate; use `blender-game-prop`.
