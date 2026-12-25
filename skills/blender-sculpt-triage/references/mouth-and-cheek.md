@@ -65,5 +65,5 @@ Do not repair the skin beside the lips with local bumps. In the project that swe
 ## Limits
 
 - There is no target for the distance between the lips and the line. Follow the design, or stop when the user accepts the look. The warning sign is a mouth that begins to look sunken while the nose looks longer.
-- `sheet` changes depth only. The patch and the held rows beside it must be a relief seen from the front; it stops when they fold back or reach an open border, and when points almost coincide. It does not check contacts or the lip seal.
+- `sheet` changes depth only. The patch and the held rows beside it must be a relief seen from the front; it stops when they fold back or reach an open border, when points almost coincide, and when a triangle is squashed to a line. Merge close points in Blender before you read the mesh: `soft_tissue.write` refuses a changed vertex count. It does not check contacts or the lip seal.
 - The result was judged by the user by eye, on renders of one stylized head. No reviewer scored it.

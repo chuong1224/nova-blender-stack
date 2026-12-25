@@ -17,7 +17,7 @@ c = tc.clearance(top, skin, skin_tri, reach=25)
 print(np.nanmin(c), (c < 0).sum(), np.isnan(c).sum())   # smallest, inside the body, not judged
 ```
 
-- **Skin triangles must face outward, in every separate piece.** `lift` and `clearance` stop when a piece is reversed. They cannot judge a nearly flat piece, and a patch cut from a hollow looks reversed, so pass the whole trunk.
+- **Skin triangles must face outward, in every separate piece.** `lift` and `clearance` stop when a piece is reversed, also a thin shell with an inner and an outer wall, and loose triangles whose corners lie at exactly the same positions. Pieces made of loose triangles that touch are judged together, so a reversed piece among them can pass: merge the corners within each piece first and keep the pieces separate. The functions cannot judge a nearly flat piece, such as a flat cap, and a patch cut from a hollow looks reversed, so pass the whole trunk.
 - **Support:** give only the trunk. With an arm or a hand in it the hem flares out toward them.
 - **`bands`** are elastic edges that sit on the skin. Without one, a waistband stood about 30 mm off the back.
 - **`hoop`** pulls around the body, **`give`** lets the cloth sink a little. More hoop is flatter.

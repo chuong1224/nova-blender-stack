@@ -24,21 +24,47 @@ def normals(points, tri):
 
 def check_facing(points, tri):
     """Raise when triangles are turned both ways, or when a connected piece faces into the body. A wrong side makes every
-    distance a lie. Pass the whole trunk: a patch cut from a hollow looks reversed. A nearly flat piece cannot be judged."""
+    distance a lie. Pass the whole trunk: a patch cut from a hollow looks reversed. A nearly flat piece cannot be judged.
+    Loose triangles are judged as one surface when their corners lie at exactly the same positions."""
     p, t = np.asarray(points, float), np.asarray(tri, int)
     if len(t) == 0:
         raise ValueError("No triangles")
     e = np.r_[t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]].astype(np.int64)
     if len(np.unique(e[:, 0] * len(p) + e[:, 1])) < len(e):
         raise ValueError("Triangles are turned both ways, or more than two share an edge. Repair the skin mesh first")
-    link = coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), (len(p), len(p)))
-    piece = np.unique(connected_components(link, False)[1][t[:, 0]], return_inverse=True)[1]
     c = np.cross(p[t[:, 1]] - p[t[:, 0]], p[t[:, 2]] - p[t[:, 0]]) / 2
     area, m = np.linalg.norm(c, axis=1), p[t].mean(1)
-    size = np.bincount(piece, area)
-    mid = np.stack([np.bincount(piece, area * m[:, k]) for k in range(3)], 1) / np.maximum(size, 1e-300)[:, None]
-    volume = np.bincount(piece, ((m - mid[piece]) * c).sum(1)) / 3
-    if (volume < -.01 * size ** 1.5).any():
+
+    def reversed_piece(e):
+        link = coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), (len(p), len(p)))
+        piece = np.unique(connected_components(link, False)[1][e[:len(t), 0]], return_inverse=True)[1]
+        size = np.bincount(piece, area)
+        mid = np.stack([np.bincount(piece, area * m[:, k]) for k in range(3)], 1) / np.maximum(size, 1e-300)[:, None]
+        volume = np.bincount(piece, ((m - mid[piece]) * c).sum(1)) / 3
+        # The areas of a closed piece add up to zero, even in a thin shell: any negative volume there is a reversed one.
+        # The more a piece looks one way, like a patch, the more it may curve inward before it counts as reversed.
+        one_way = np.linalg.norm(np.stack([np.bincount(piece, c[:, k]) for k in range(3)], 1), axis=1)
+        return (volume < -(.01 * one_way * size ** .5 + 1e-6 * size ** 1.5)).any()
+
+    wrong = reversed_piece(e)
+    order = np.lexsort(p.T)
+    same = np.zeros(len(p), np.int64)
+    same[order[1:]] = np.cumsum((np.diff(p[order], axis=0) != 0).any(1))
+    if not wrong and same.max() < len(p) - 1:               # some corners coincide: judge them joined as well
+        along, side = p[e[:, 1]] - p[e[:, 0]], p[np.r_[t[:, 2], t[:, 0], t[:, 1]]] - p[e[:, 0]]
+        side -= along * ((side * along).sum(1) / np.maximum((along ** 2).sum(1), 1e-300))[:, None]
+        side /= np.maximum(np.linalg.norm(side, axis=1), 1e-300)[:, None]
+        e = same[e]
+        use = np.unique(e.min(1) * len(p) + e.max(1), return_inverse=True)[1]
+        # Two triangles that run the same way along an edge: on opposite sides of it, one of them is turned.
+        # On the same side they are taken as two layers that face the same way, such as a lining pinned to a hem. A turned
+        # piece behind a crease sharper than 90 degrees looks the same.
+        layers = (np.stack([np.bincount(use, side[:, k]) for k in range(3)], 1) ** 2).sum(1) > 2 + 1e-6
+        if ((np.bincount(use) == 2) & (np.abs(np.bincount(use, np.sign(e[:, 1] - e[:, 0]))) == 2) & ~layers).any():
+            raise ValueError("Loose pieces that touch are turned both ways. Merge them by distance and make them face "
+                             "outward first")
+        wrong = reversed_piece(e)
+    if wrong:
         raise ValueError("A piece of the skin faces into the body. Reverse that piece, or pass the whole trunk "
                          "if this is only a patch of a hollow")
 

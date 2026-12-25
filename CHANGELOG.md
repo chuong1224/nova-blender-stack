@@ -2,6 +2,17 @@
 
 All notable changes to this plugin are recorded here. The format follows Keep a Changelog, and versions follow Semantic Versioning.
 
+## [2.7.2] - 2026-12-25
+
+Version 2.7.1 was never published.
+
+### Fixed
+
+- `blender-sculpt-triage` 3.6.1: `tight_cloth.py` no longer trusts two kinds of reversed skin mesh.
+  - A thin shell with an inner and an outer wall, turned inside out as a whole, now stops with a message. Before, `clearance` could report that no point was inside the skin although all of them were.
+  - Loose triangles whose corners lie at exactly the same positions are now judged as joined, so a whole mesh of them turned inside out stops with a message. One reversed piece among loose pieces that touch, or a flat cap, can still pass; the guide says so. Results on correct test meshes are unchanged.
+  - `skin_sheet.py`: the message about points that almost coincide now also covers a triangle squashed to a line, and says to merge points in Blender before reading the mesh.
+
 ## [2.7.0] - 2026-12-25
 
 ### Added
@@ -195,6 +206,7 @@ All notable changes to this plugin are recorded here. The format follows Keep a 
 - `blender-sculpt-triage` 2.0.0: state an agent's real limits with organic sculpting, recommend a route, run a measured trial with real brush strokes.
 - `superhive-asset-listing` 2.0.0: prepare a Superhive listing kit with 2:1 showcase and wireframe images, an English product page, license and price options.
 
+[2.7.2]: https://github.com/chuong1224/nova-blender-stack/releases/tag/v2.7.2
 [2.7.0]: https://github.com/chuong1224/nova-blender-stack/releases/tag/v2.7.0
 [2.6.0]: https://github.com/chuong1224/nova-blender-stack/releases/tag/v2.6.0
 [2.5.0]: https://github.com/chuong1224/nova-blender-stack/releases/tag/v2.5.0

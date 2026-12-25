@@ -5,7 +5,7 @@ description: "Use when the user wants the agent to sculpt, build or revise a fac
 
 # blender-sculpt-triage
 
-> **Version 3.6.0** · Pattern: Domain-Specific Intelligence · Type: Runbooks · Plugin: Nova Blender Stack
+> **Version 3.6.1** · Pattern: Domain-Specific Intelligence · Type: Runbooks · Plugin: Nova Blender Stack
 
 ## Purpose
 

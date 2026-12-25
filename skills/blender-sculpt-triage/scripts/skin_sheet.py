@@ -74,7 +74,8 @@ def sheet(points, triangles, free, reach=None, axis=1):
         c = np.abs(u[:, 0] * v[:, 1] - u[:, 1] * v[:, 0])
         w = (u * v).sum(1) / np.maximum(c, 1e-12) / 2
         if (np.abs(w) > 1e4).any():
-            raise ValueError("Points almost coincide near %s. Merge them by distance first"
+            raise ValueError("Points almost coincide near %s: merge them by distance in Blender, before you read the "
+                             "mesh. Or a triangle there is squashed to a line: flip its long edge or move a point"
                              % np.round(p[near[np.abs(w).argmax()]].mean(0), 3).tolist())
         rows += [i, j]
         cols += [j, i]
